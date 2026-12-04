@@ -9,7 +9,7 @@
 | Standard Notes sync or Monica contacts | $149 | [Gumroad](https://6hn68.gumroad.com/l/zebwbu) |
 | All three | $449 | [Gumroad](https://6hn68.gumroad.com/l/jupych) |
 
-If a paid API or the vendor's own hosted plan is cheaper for you, I'll say so and refund. Questions first: 6hn68@proton.me
+If a paid API or the vendor's own hosted plan is cheaper for you, I'll say so and refund. Not sure it fits? Read [FIT.md](FIT.md) first. Questions first: 6hn68@proton.me
 
 Short, tested notes for putting common open-source tools on your own machine. Every page says what I ran, on what hardware, how long it took, and what broke on the way.
 
