@@ -8,4 +8,6 @@ If you want one of these running on your own machine without doing it yourself, 
 
 Optional monthly upkeep from $39.
 
+Buy links: local AI https://6hn68.gumroad.com/l/vheofb · Gitea stack https://6hn68.gumroad.com/l/ooydy · notes/contacts https://6hn68.gumroad.com/l/zebwbu · all three ($449) https://6hn68.gumroad.com/l/jupych
+
 Contact: 6hn68@proton.me. Tell me what hardware you have and what you want running.

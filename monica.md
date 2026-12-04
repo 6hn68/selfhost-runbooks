@@ -45,3 +45,7 @@ php artisan serve --host 127.0.0.1 --port 8091
 - Slow network: Composer's 10 s connect timeout is the real killer, not the packages.
 - Missing `intl` only needs `--ignore-platform-req=ext-intl` for install; for production use a PHP with intl.
 - Behind a TLS reverse proxy, set `APP_URL` to the https address and trust the proxy, or DAV and redirects can drop to http.
+
+---
+
+Rather not do this yourself? I'll set it up on your machine over a screen share: https://6hn68.gumroad.com/l/zebwbu

@@ -31,3 +31,7 @@ curl http://127.0.0.1:18080/v1/chat/completions -H 'Content-Type: application/js
 - If you have an `http_proxy` set, local curl calls go to the proxy. Add `--noproxy '*'` or set `NO_PROXY=127.0.0.1`.
 - Bind to 127.0.0.1 unless you put a login or firewall in front. The server has no auth by default (`--api-key` adds a key).
 - Model licenses differ (Llama, Qwen, Mistral). Check yours before business use.
+
+---
+
+Rather not do this yourself? I'll set it up on your machine over a screen share: https://6hn68.gumroad.com/l/vheofb

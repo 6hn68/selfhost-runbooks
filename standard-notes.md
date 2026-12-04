@@ -79,3 +79,7 @@ curl http://127.0.0.1:3127/healthcheck   # OK
 - Set ADMIN_KEY or the `/admin` and `/internal` endpoints are open (the server warns about this on start).
 - Keep it on 127.0.0.1 and put a TLS reverse proxy in front before you point the apps at it.
 - This is a workaround for a broken publish. For anything long-lived, Docker or the source monorepo is the safer route; re-check the overrides whenever you upgrade.
+
+---
+
+Rather not do this yourself? I'll set it up on your machine over a screen share: https://6hn68.gumroad.com/l/zebwbu

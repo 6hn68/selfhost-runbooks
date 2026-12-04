@@ -37,3 +37,7 @@ Then create a repo in the web UI or with the API, push, clone. I did a push and 
 - Gitea exits with "is not supposed to be run as root". Run it as a normal user (create one, or `setpriv --reuid=<uid> --regid=<gid> --clear-groups`). The data folder must be writable by that user.
 - If the environment sets `GIT_CONFIG_GLOBAL` to a path the Gitea user can't write, startup fails with "could not lock config file". Point `GIT_CONFIG_GLOBAL` at a file inside Gitea's own folder.
 - For real use: put it behind a reverse proxy with HTTPS, and back up `data/` plus `custom/conf/app.ini` every night. `gitea dump` makes one archive.
+
+---
+
+Rather not do this yourself? I'll set it up on your machine over a screen share: https://6hn68.gumroad.com/l/ooydy

@@ -1,5 +1,16 @@
 # selfhost-runbooks
 
+**Want someone to set this up on your machine?** I do it over a screen share. You type every password yourself; I keep none.
+
+| Setup | Price | Buy |
+|---|---|---|
+| Local AI: llama.cpp + chat page + OpenAI-style API | $149 | [Gumroad](https://6hn68.gumroad.com/l/vheofb) |
+| Gitea + nightly backup + HTTPS (full office set with ONLYOFFICE, Bitwarden Lite, Netdata: $399, email first) | $199 | [Gumroad](https://6hn68.gumroad.com/l/ooydy) |
+| Standard Notes sync or Monica contacts | $149 | [Gumroad](https://6hn68.gumroad.com/l/zebwbu) |
+| All three | $449 | [Gumroad](https://6hn68.gumroad.com/l/jupych) |
+
+If a paid API or the vendor's own hosted plan is cheaper for you, I'll say so and refund. Questions first: 6hn68@proton.me
+
 Short, tested notes for putting common open-source tools on your own machine. Every page says what I ran, on what hardware, how long it took, and what broke on the way.
 
 Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no GPU, no Docker.
@@ -11,4 +22,6 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [Monica](monica.md) | Personal CRM: contacts, notes, reminders | about 25 min (mostly downloads) | Composer 10 s connect timeout on slow links; set MONICA_SELF_HOSTED=true |
 | [Standard Notes](standard-notes.md) | Encrypted notes sync server | about 15 min | npm package has unpublished deps; fixed with overrides + local Redis |
 
-More pages get added as I test them. If you'd rather have someone do this on your box, see [services.md](services.md).
+Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+More pages get added as I test them. Paid setup details: [services.md](services.md).
