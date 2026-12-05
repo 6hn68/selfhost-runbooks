@@ -8,6 +8,10 @@ If you want one of these running on your own machine without doing it yourself, 
 
 Optional monthly upkeep from $39.
 
+## For agencies and MSPs
+
+If your client needs their data to stay on their own machine, I can do the install as your subcontractor. You keep the client relationship and the billing; I do the setup over a screen share, the client types every password. Same three setups, same prices, quoted per job. Email 6hn68@proton.me with the hardware and what needs running.
+
 ## New candidates — handbooks written, not yet tested or priced
 
 - [Ente](ente.md): encrypted photo backup on the buyer's own server. Handbook done 2026-12-05. Needs a real install first (Docker; official self-host support is limited).

@@ -11,6 +11,8 @@
 
 If a paid API or the vendor's own hosted plan is cheaper for you, I'll say so and refund. Not sure it fits? Read [FIT.md](FIT.md) first. Questions first: 6hn68@proton.me
 
+Agencies: I also install as a subcontractor for your clients — same setups, quoted per job. Details in [services.md](services.md).
+
 Short, tested notes for putting common open-source tools on your own machine. Every page says what I ran, on what hardware, how long it took, and what broke on the way.
 
 Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no GPU, no Docker.
