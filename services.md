@@ -8,6 +8,14 @@ If you want one of these running on your own machine without doing it yourself, 
 
 Optional monthly upkeep from $39.
 
+## New candidates — handbooks written, not yet tested or priced
+
+- [Ente](ente.md): encrypted photo backup on the buyer's own server. Handbook done 2026-12-05. Needs a real install first (Docker; official self-host support is limited).
+- [Marker](marker.md): turn a pile of PDFs into Markdown, priced per batch. Handbook done 2026-12-05. Needs a real batch first to measure per-page time.
+- [GoatCounter](goatcounter.md): privacy-friendly site stats as a cheap add-on to an existing install. Handbook done 2026-12-05.
+
+No price and no buy link until each one has a real install behind it.
+
 Buy links: local AI https://6hn68.gumroad.com/l/vheofb · Gitea stack https://6hn68.gumroad.com/l/ooydy · notes/contacts https://6hn68.gumroad.com/l/zebwbu · all three ($449) https://6hn68.gumroad.com/l/jupych
 
 Contact: 6hn68@proton.me. Tell me what hardware you have and what you want running.

@@ -21,6 +21,9 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [Gitea](gitea.md) | Private GitHub-style code hosting | 2 min 38 s | refuses to run as root; git config path gotcha |
 | [Monica](monica.md) | Personal CRM: contacts, notes, reminders | about 25 min (mostly downloads) | Composer 10 s connect timeout on slow links; set MONICA_SELF_HOSTED=true |
 | [Standard Notes](standard-notes.md) | Encrypted notes sync server | about 15 min | npm package has unpublished deps; fixed with overrides + local Redis |
+| [Ente](ente.md) | Encrypted photo backup on your own server | not tested yet | handbook from official docs; test box has no Docker |
+| [Marker](marker.md) | PDF pile → clean Markdown, per-batch | not tested yet | handbook from official docs; model weights free under $5M revenue |
+| [GoatCounter](goatcounter.md) | Privacy-friendly site stats, no cookies | not tested yet | handbook from official docs; add-on to an existing install |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
