@@ -1,0 +1,27 @@
+# selfhost-runbooks
+
+> Short, tested notes for putting common open-source tools on your own machine. Every page says what I ran, on what hardware, how long it took, and what broke on the way. Test box: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no GPU, no Docker.
+
+## Runbooks (tested on the box)
+
+- [llama.cpp: local chat and API on a CPU-only box](https://github.com/6hn68/selfhost-runbooks/blob/main/llama-cpp.md): ChatGPT-style chat plus an OpenAI-compatible API, fully local. 53 seconds from download to first answer.
+- [Gitea: private code hosting from a single binary](https://github.com/6hn68/selfhost-runbooks/blob/main/gitea.md): Private GitHub-style code hosting, SQLite, no Docker. 2 min 38 s to a working push and clone.
+- [Monica: personal CRM without Docker](https://github.com/6hn68/selfhost-runbooks/blob/main/monica.md): Contacts, notes, reminders on your own server. About 25 min, mostly downloads.
+- [Standard Notes: self-hosted sync server without Docker](https://github.com/6hn68/selfhost-runbooks/blob/main/standard-notes.md): Encrypted notes sync server. About 15 min; the npm package needs overrides for unpublished deps.
+
+## Handbooks (from official docs, not tested yet)
+
+- [Ente: encrypted photo backup on your own server](https://github.com/6hn68/selfhost-runbooks/blob/main/ente.md)
+- [Marker: PDF pile to clean Markdown](https://github.com/6hn68/selfhost-runbooks/blob/main/marker.md)
+- [GoatCounter: privacy-friendly site stats, no cookies](https://github.com/6hn68/selfhost-runbooks/blob/main/goatcounter.md)
+
+## Reference
+
+- [Measured times](https://github.com/6hn68/selfhost-runbooks/blob/main/TIMINGS.md): how long each install took on the test box, and where the time went.
+- [Problems I hit, and the fix for each](https://github.com/6hn68/selfhost-runbooks/blob/main/TROUBLESHOOTING.md): real errors from real installs.
+- [Who this fits](https://github.com/6hn68/selfhost-runbooks/blob/main/FIT.md): read this before paying for a setup.
+- [Paid setup details](https://github.com/6hn68/selfhost-runbooks/blob/main/services.md): local AI $149, Gitea $199, Standard Notes or Monica $149, all three $449. You type every password yourself.
+
+## Optional
+
+- Full text of every page in this repo: [llms-full.txt](https://github.com/6hn68/selfhost-runbooks/blob/main/llms-full.txt)

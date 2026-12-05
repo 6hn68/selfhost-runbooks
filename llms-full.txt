@@ -1,0 +1,567 @@
+# selfhost-runbooks — full text
+
+> Every page in this repo, in one file, for AI search and offline reading. Each section starts with its file name.
+
+
+---
+
+## README.md
+
+# selfhost-runbooks
+
+**Want someone to set this up on your machine?** I do it over a screen share. You type every password yourself; I keep none.
+
+| Setup | Price | Buy |
+|---|---|---|
+| Local AI: llama.cpp + chat page + OpenAI-style API | $149 | [Gumroad](https://6hn68.gumroad.com/l/vheofb) |
+| Gitea + nightly backup + HTTPS (full office set with ONLYOFFICE, Bitwarden Lite, Netdata: $399, email first) | $199 | [Gumroad](https://6hn68.gumroad.com/l/ooydy) |
+| Standard Notes sync or Monica contacts | $149 | [Gumroad](https://6hn68.gumroad.com/l/zebwbu) |
+| All three | $449 | [Gumroad](https://6hn68.gumroad.com/l/jupych) |
+
+If a paid API or the vendor's own hosted plan is cheaper for you, I'll say so and refund. Not sure it fits? Read [FIT.md](FIT.md) first. Questions first: 6hn68@proton.me
+
+Short, tested notes for putting common open-source tools on your own machine. Every page says what I ran, on what hardware, how long it took, and what broke on the way.
+
+Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no GPU, no Docker.
+
+| Tool | What it gives you | Time on the test box | Notes |
+|---|---|---|---|
+| [llama.cpp](llama-cpp.md) | ChatGPT-style chat + OpenAI-compatible API, fully local | 53 s from download to first answer | 0.5B model, ~6 tokens/s on CPU |
+| [Gitea](gitea.md) | Private GitHub-style code hosting | 2 min 38 s | refuses to run as root; git config path gotcha |
+| [Monica](monica.md) | Personal CRM: contacts, notes, reminders | about 25 min (mostly downloads) | Composer 10 s connect timeout on slow links; set MONICA_SELF_HOSTED=true |
+| [Standard Notes](standard-notes.md) | Encrypted notes sync server | about 15 min | npm package has unpublished deps; fixed with overrides + local Redis |
+| [Ente](ente.md) | Encrypted photo backup on your own server | not tested yet | handbook from official docs; test box has no Docker |
+| [Marker](marker.md) | PDF pile → clean Markdown, per-batch | not tested yet | handbook from official docs; model weights free under $5M revenue |
+| [GoatCounter](goatcounter.md) | Privacy-friendly site stats, no cookies | not tested yet | handbook from official docs; add-on to an existing install |
+
+Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+More pages get added as I test them. Paid setup details: [services.md](services.md).
+
+
+---
+
+## llama-cpp.md
+
+# llama.cpp: local chat and API on a CPU-only box
+
+Tested 2026-12-04 with release b12973, model Qwen2.5-0.5B-Instruct Q4_K_M (491 MB).
+
+## Steps
+
+```bash
+mkdir llama && cd llama
+curl -L -o llama.tgz https://github.com/ggml-org/llama.cpp/releases/download/b12973/llama-b12973-bin-ubuntu-x64.tar.gz
+tar xzf llama.tgz
+curl -L -o model.gguf https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+./llama-b12973/llama-server -m model.gguf --host 127.0.0.1 --port 18080 -t 3 -c 2048
+```
+
+Open http://127.0.0.1:18080 for the built-in chat page. The same port answers OpenAI-style requests:
+
+```bash
+curl http://127.0.0.1:18080/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"In one sentence, what is a hard spend cap?"}],"max_tokens":60}'
+```
+
+## What I measured
+
+- Download of binary (24 MB) + model (491 MB) + start + first answer: 53 seconds
+- Prompt: ~29 tokens/s. Generation: ~6 tokens/s on 3 threads, no GPU
+- The 0.5B model is fine for short answers and testing. For real work pick a 3B–8B model; expect it to be several times slower on CPU
+
+## Gotchas
+
+- Release page "latest" (v1.1.0 at the time) had no Linux binaries attached. The numbered builds (bNNNNN) do. Pick `llama-bNNNNN-bin-ubuntu-x64.tar.gz` for CPU.
+- If you have an `http_proxy` set, local curl calls go to the proxy. Add `--noproxy '*'` or set `NO_PROXY=127.0.0.1`.
+- Bind to 127.0.0.1 unless you put a login or firewall in front. The server has no auth by default (`--api-key` adds a key).
+- Model licenses differ (Llama, Qwen, Mistral). Check yours before business use.
+
+---
+
+Rather not do this yourself? I'll set it up on your machine over a screen share: https://6hn68.gumroad.com/l/vheofb
+
+
+---
+
+## gitea.md
+
+# Gitea: private code hosting from a single binary
+
+Tested 2026-12-04 with Gitea 28.4.0, SQLite, no Docker.
+
+## Steps
+
+```bash
+curl -L -o gitea https://dl.gitea.com/gitea/28.4.0/gitea-28.4.0-linux-amd64 && chmod +x gitea
+mkdir -p custom/conf data
+cat > custom/conf/app.ini <<CONF
+[server]
+HTTP_ADDR = 127.0.0.1
+HTTP_PORT = 13000
+ROOT_URL  = http://127.0.0.1:13000/
+DISABLE_SSH = true
+[database]
+DB_TYPE = sqlite3
+PATH = $PWD/data/gitea.db
+[security]
+INSTALL_LOCK = true
+[service]
+DISABLE_REGISTRATION = true
+CONF
+./gitea migrate -c custom/conf/app.ini
+./gitea admin user create -c custom/conf/app.ini --username admin --random-password --email you@example.com --admin
+./gitea web -c custom/conf/app.ini
+```
+
+Then create a repo in the web UI or with the API, push, clone. I did a push and a fresh clone to check it end to end.
+
+## What I measured
+
+- 2 min 38 s from download to a successful push + clone, including the two problems below.
+
+## Gotchas
+
+- Gitea exits with "is not supposed to be run as root". Run it as a normal user (create one, or `setpriv --reuid=<uid> --regid=<gid> --clear-groups`). The data folder must be writable by that user.
+- If the environment sets `GIT_CONFIG_GLOBAL` to a path the Gitea user can't write, startup fails with "could not lock config file". Point `GIT_CONFIG_GLOBAL` at a file inside Gitea's own folder.
+- For real use: put it behind a reverse proxy with HTTPS, and back up `data/` plus `custom/conf/app.ini` every night. `gitea dump` makes one archive.
+
+---
+
+Rather not do this yourself? I'll set it up on your machine over a screen share: https://6hn68.gumroad.com/l/ooydy
+
+
+---
+
+## monica.md
+
+# Monica: personal CRM (contacts, notes, reminders) without Docker
+
+Tested 2026-12-04 on the same CPU-only box (Ubuntu 24.04, no Docker), Monica from the main branch, SQLite.
+
+Result: login page answers HTTP 200 (`Auth/Login` Inertia page) on `http://127.0.0.1:8091/login`.
+
+## What you need
+
+- PHP 8.4 (I used a static build; it has pdo_sqlite and gd but no `intl`)
+- Composer, Node 24 + npm
+- About 1 GB free disk for vendor + node_modules
+
+## Steps that worked
+
+```bash
+git clone https://github.com/monicahq/monica.git && cd monica
+COMPOSER_MAX_PARALLEL_HTTP=8 composer install --no-dev --no-interaction --prefer-dist --ignore-platform-req=ext-intl
+cp .env.example .env
+# set in .env: APP_ENV=production, DB_CONNECTION=sqlite, MONICA_SELF_HOSTED=true
+touch database/database.sqlite
+php artisan key:generate --force
+php artisan migrate --force
+npm install --no-audit --no-fund --legacy-peer-deps
+npx vite build
+php artisan serve --host 127.0.0.1 --port 8091
+```
+
+`MONICA_SELF_HOSTED=true` matters: without it a self-hosted install shows paid-plan limits (1 vault, billing screens).
+
+## Log: what I tried and what happened
+
+| # | Tried | Result |
+|---|---|---|
+| 1 | `composer install` with default settings | Failed (exit 100). Many downloads died with `curl error 28 ... Connection timed out after 10000 ms`. My outbound proxy takes 26-36 s per TLS handshake and Composer hard-codes a 10 s connect timeout. |
+| 2 | Same, plus `--ignore-platform-req=ext-intl` (my PHP has no intl) | Got past the platform check, still timed out on downloads. |
+| 3 | Unpacked composer.phar, raised `CURLOPT_CONNECTTIMEOUT` in `src/Composer/Util/Http/CurlDownloader.php` from 10 to 120, ran with `COMPOSER_MAX_PARALLEL_HTTP=8` | Exit 0, all 162 packages installed in about 13 min. |
+| 4 | `.env` from example, SQLite file, `key:generate`, `migrate --force` | All migrations done. |
+| 5 | Opened `/login` before building assets | Fails: no `public/build/manifest.json`. You must build the front end. |
+| 6 | `npm install --legacy-peer-deps` + `npx vite build` (no yarn installed, project pins yarn 4) | Exit 0, built in 26 s. npm works fine instead of yarn. |
+| 7 | `artisan serve` on port 8000 | Port already taken on my box. Moved to 8091. |
+| 8 | `curl http://127.0.0.1:8091/login` | HTTP 200, Monica login page. |
+
+## Gotchas
+
+- Slow network: Composer's 10 s connect timeout is the real killer, not the packages.
+- Missing `intl` only needs `--ignore-platform-req=ext-intl` for install; for production use a PHP with intl.
+- Behind a TLS reverse proxy, set `APP_URL` to the https address and trust the proxy, or DAV and redirects can drop to http.
+
+---
+
+Rather not do this yourself? I'll set it up on your machine over a screen share: https://6hn68.gumroad.com/l/zebwbu
+
+
+---
+
+## standard-notes.md
+
+# Standard Notes: self-hosted sync server without Docker
+
+Tested 2026-12-04 on the CPU-only box (Ubuntu 24.04, Node 24, no Docker).
+
+Result: `@standardnotes/home-server` 1.23.9 starts, logs `Server started on port 3127`, and `GET /healthcheck` answers HTTP 200 `OK`.
+
+The official route is Docker. The npm package is broken out of the box because it pins versions of its own sub-packages that were never published. You can still get it running with npm overrides.
+
+## Steps that worked
+
+```bash
+mkdir sn && cd sn
+cat > package.json <<'EOF'
+{
+ "name": "sn-home", "private": true,
+ "dependencies": { "@standardnotes/home-server": "1.23.9" },
+ "overrides": {
+  "@standardnotes/domain-events-infra": "1.23.4",
+  "@standardnotes/domain-events": "2.141.1",
+  "@standardnotes/grpc": "1.4.2",
+  "@standardnotes/security": "1.17.4",
+  "@standardnotes/time": "1.19.1",
+  "@standardnotes/common": "1.52.4",
+  "@standardnotes/predicates": "1.8.2",
+  "@standardnotes/sncrypto-node": "1.16.3"
+ }
+}
+EOF
+npm install --no-audit --no-fund --force
+```
+
+It still needs Redis even in home-server mode (the files server reads `REDIS_URL` unconditionally). No Redis package on my box, so I built it from source:
+
+```bash
+curl -LO https://download.redis.io/releases/redis-7.2.7.tar.gz
+tar xzf redis-7.2.7.tar.gz && cd redis-7.2.7 && make -j2 MALLOC=libc
+src/redis-server --port 6390 --bind 127.0.0.1 --save ''
+```
+
+Then create `.env` next to the home-server package (it reads `.env` from the working directory) with random secrets:
+
+```
+JWT_SECRET=<random hex>
+AUTH_JWT_SECRET=<random hex>
+AUTH_SERVER_ENCRYPTION_SERVER_KEY=<random hex>
+ENCRYPTION_SERVER_KEY=<random hex>
+PSEUDO_KEY_PARAMS_KEY=<random hex>
+VALET_TOKEN_SECRET=<random hex>
+REDIS_URL=redis://127.0.0.1:6390
+ADMIN_KEY=<random hex>
+PORT=3127
+```
+
+Generate each with `openssl rand -hex 32`. Start it from the package folder:
+
+```bash
+cd node_modules/@standardnotes/home-server
+node dist/bin/server.js
+curl http://127.0.0.1:3127/healthcheck   # OK
+```
+
+## Log: what I tried and what happened
+
+| # | Tried | Result |
+|---|---|---|
+| 1 | `npm install @standardnotes/home-server@1.23.9` | ETARGET: `@standardnotes/domain-events-infra@^1.23.5` does not exist on npm. |
+| 2 | Version 1.23.8 | Same kind of failure. |
+| 3 | Version 1.23.2 | Failed. |
+| 4 | Version 1.22.68 | ETARGET: `@standardnotes/domain-events@2.141.2` does not exist. Older versions don't help, the publish was broken across the range. |
+| 5 | 1.23.9 with overrides pointing the two missing packages at the newest published versions | Next missing one showed up: `@standardnotes/grpc@^1.4.3`. |
+| 6 | Small script: on each ETARGET, look up the newest published version and add it to overrides | Six more overrides (grpc, security, time, common, predicates, sncrypto-node), then a different error: EBADPLATFORM for `@cbor-extract/cbor-extract-linux-arm64` on x64. |
+| 7 | Same install with `--force` | Exit 0, package installed. Engine warning (wants Node < 21) is harmless so far on Node 24. |
+| 8 | Started with only JWT_SECRET, AUTH_SERVER_ENCRYPTION_SERVER_KEY, VALET_TOKEN_SECRET | Stops at "Environment variable AUTH_JWT_SECRET not set". Added the missing ones one at a time: AUTH_JWT_SECRET, ENCRYPTION_SERVER_KEY, PSEUDO_KEY_PARAMS_KEY, REDIS_URL. |
+| 9 | Ran without a Redis server | Endless ioredis ENOTFOUND errors. Home-server mode still wants Redis for the files service. |
+| 10 | Built Redis 7.2.7 from source (2 min), pointed REDIS_URL at it | Server started on port 3127, `/healthcheck` returns 200. |
+
+## Gotchas
+
+- Set ADMIN_KEY or the `/admin` and `/internal` endpoints are open (the server warns about this on start).
+- Keep it on 127.0.0.1 and put a TLS reverse proxy in front before you point the apps at it.
+- This is a workaround for a broken publish. For anything long-lived, Docker or the source monorepo is the safer route; re-check the overrides whenever you upgrade.
+
+---
+
+Rather not do this yourself? I'll set it up on your machine over a screen share: https://6hn68.gumroad.com/l/zebwbu
+
+
+---
+
+## ente.md
+
+# Ente — encrypted photo backup on your own server
+
+Ente Photos is a Google Photos alternative where every photo is end-to-end encrypted before it leaves your phone. Same server also runs Ente Auth (2FA codes) and Ente Locker (documents). You hold the keys; the server never sees a readable photo.
+
+- Source: https://github.com/ente-io/ente (30,800 stars, AGPL-3.0, checked 2026-12-05)
+- Official hosted plan exists (10 GB free, then paid). This page is the self-host route.
+- License note: AGPL-3.0. Selling installs is fine; if you change the server code and run it for others, you must share the changed source.
+
+## Status: handbook written from official docs, NOT yet tested on my box
+
+My test box has no Docker, and Ente's server ("museum") runs as a Docker image. I have not run the steps below end to end. Do not sell this as tested until someone runs it on a real install and fills in the timings.
+
+## What the official docs say
+
+From `server/README.md` in the repo:
+
+```bash
+git clone https://github.com/ente-io/ente
+cd ente/server
+docker compose up --build
+curl http://localhost:8080/ping   # should answer pong
+```
+
+- Pre-built Docker images exist too; see `server/docs/quickstart.md` in the repo.
+- Production setup (domain, storage backend, SMTP) is in `server/RUNNING.md`.
+- The server is one statically compiled Go binary ("museum") plus Postgres. Official production machines run it as a systemd service on vanilla Ubuntu with Docker installed.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Does `docker compose up --build` finish on a 2 vCPU / 4 GB box, and how long?
+2. Where do photos actually land — local disk or S3-compatible storage — and how big does the disk need to be?
+3. Phone app pointed at a custom server: does login + first upload work, and does face search still work?
+4. Backup story: Postgres dump + photo store, restore tested once.
+5. Ente's own warning: they currently do not prioritize support questions about self-hosting. If the install fights back, the fix comes from the repo's Discussions/Discord, not from Ente support.
+
+## If this becomes a paid setup
+
+- Buyer: anyone paying Google/Apple for photo storage who wants the photos on hardware they control — photographers, families, small studios.
+- Sell: one-time install on the buyer's own server or VPS, phone apps pointed at it, first upload verified. Price not set yet — set it after the first real install, anchored on the official hosted plan, not before.
+
+
+---
+
+## marker.md
+
+# Marker — turn a pile of PDFs into clean Markdown
+
+Marker converts PDF, images, PPTX, DOCX, XLSX, HTML and EPUB into Markdown, JSON or HTML, keeping tables, equations and reading order. Built for feeding documents to LLMs and for building a searchable archive out of scanned paper.
+
+- Source: https://github.com/VikParuchuri/marker (repo now lives at datalab-to/marker, 41,185 stars, checked 2026-12-05)
+- Code license: Apache-2.0. Model weights: modified OpenRAIL-M — free for research, personal use and startups under $5M funding/revenue; above that, commercial use of the weights needs Datalab's pricing page. Keep jobs under that line or use the vendor's hosted API.
+- Needs Python 3.10+ and PyTorch. CPU works; GPU is faster.
+
+## Status: handbook written from official docs, NOT yet tested on my box
+
+I have not run Marker on this machine. The commands below are copied from the repo README, not from a run. Timings and failure notes get filled in after the first real batch.
+
+## Commands (from the README)
+
+```bash
+pip install marker-pdf
+marker_single /path/to/file.pdf
+```
+
+Batch a folder (one file per call):
+
+```bash
+for f in docs/*.pdf; do marker_single "$f" --output_dir out/; done
+```
+
+- `marker_single` writes Markdown by default; `--output_format json` or `html` for other formats.
+- `--mode fast` runs fully on CPU with no GPU server (about 23 pages/s in the README's benchmarks); `--mode balanced` (default on GPU) routes hard pages to the vision model.
+- A built-in viewer app inspects layout block by block: `marker_gui --port 8000`.
+
+## What to check on a real batch (before selling it)
+
+1. One 50-page scanned PDF on CPU: how long, and does the table output stay usable?
+2. Chinese documents: does reading order hold up, or does it scramble columns?
+3. Output size: Markdown per 100 pages, so a per-page price can be quoted honestly.
+4. Where the work runs: on my box the client never uploads anything, or on theirs — say which, in writing, before taking files.
+
+## If this becomes a paid service
+
+- Buyer: researchers, law/consulting shops, anyone sitting on hundreds of PDF reports they want searchable or fed to an AI.
+- Sell: per-batch conversion, priced per 100 pages, files returned as Markdown + the originals untouched. Price not set yet — set it after the first real batch, once the per-page time is measured.
+- Do not sell it as "AI reads your documents for you" — it converts them; the reading is the buyer's model or their own eyes.
+
+
+---
+
+## goatcounter.md
+
+# GoatCounter — privacy-friendly stats for a site you already run
+
+GoatCounter is web analytics without personal tracking: no cookies, no unique visitor IDs, no GDPR banner needed. One script tag on a page, or a tracking pixel with no JavaScript at all. A sane replacement for Google Analytics on small sites.
+
+- Source: https://github.com/arp242/goatcounter (6,217 stars, checked 2026-12-05)
+- License: EUPL 1.2 (slightly modified; LICENSE file in the repo). Copyleft: if you distribute a modified version, share the source. The `count.js` snippet itself is ISC.
+- Needs almost nothing: one static binary, SQLite by default, Postgres optional.
+
+## Status: handbook written from official docs, NOT yet tested on my box
+
+I have not run GoatCounter on this machine. The commands below are copied from the repo README, not from a run.
+
+## Commands (from the README)
+
+Docker:
+
+```bash
+docker run -p 8080:8080 -v goatcounter-data:/home/goatcounter/goatcounter-data arp242/goatcounter
+```
+
+Or the binary:
+
+```bash
+goatcounter serve
+```
+
+Create the first site (wizard at http://localhost:8080, or CLI):
+
+```bash
+goatcounter db create site -vhost=stats.example.com -user.email=me@example.com
+```
+
+Put this on every page you want counted:
+
+```html
+<script data-goatcounter="https://yoursite.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+```
+
+For self-hosted, point `data-goatcounter` at your own domain. The dashboard shows browsers, locations, screen sizes, referrers and campaigns. All data exports as CSV/JSON; the owner can leave any time.
+
+## What to check on a real install (before selling it)
+
+1. Does the binary run on the same box as the client's site, and how much RAM does it actually use?
+2. HTTPS in front: Caddy/NGINX reverse proxy, or GoatCounter's own ACME (`goatcounter serve -listen=:443 -tls=tls,rdr,acme`).
+3. Backups: the SQLite file is the whole database — copy it nightly and test a restore once.
+
+## If this becomes a paid add-on
+
+- Buyer: anyone who just had a self-hosted tool installed and wants to know if anybody visits — or any small business that hates the Google Analytics cookie banner.
+- Sell: as a cheap add-on to an existing install, not a standalone product. No price set yet — it takes minutes to add, so it should be priced like an add-on, not a project.
+- The honest pitch is the privacy line: no personal data collected, no banner needed, data exportable. Do not promise GDPR compliance as a legal opinion.
+
+
+---
+
+## TIMINGS.md
+
+# Measured times
+
+All on one test box: 4 vCPU capped at 1.5 CPU, 8 GB RAM, Ubuntu 24.04, no GPU, no Docker, outbound traffic through a slow proxy (26-36 s per TLS handshake). A normal server with a direct connection will be faster on every download step.
+
+| Tool | Version | Start to working | What "working" means | Where the time went |
+|---|---|---|---|---|
+| llama.cpp | b12973, Qwen2.5-0.5B Q4_K_M | 53 s | first chat answer from the local API | 24 MB binary + 491 MB model download |
+| Gitea | 28.4.0, SQLite | 2 min 38 s | push to a new repo, then a fresh clone | two config problems (root user, git config path) |
+| Monica | main branch, SQLite | about 25 min | login page returns HTTP 200 | ~13 min of Composer downloads (162 packages), 26 s front-end build |
+| Standard Notes | home-server 1.23.9 | about 15 min | `/healthcheck` returns 200 | broken npm publish (8 overrides), Redis built from source in ~2 min |
+
+## Speed of the local model
+
+- llama.cpp on 3 CPU threads, 0.5B model: prompt ~29 tokens/s, generation ~6 tokens/s.
+- That is enough for testing and short answers. A 3B-8B model on the same CPU is several times slower; a GPU changes this a lot.
+
+## Not measured yet
+
+ONLYOFFICE Docs, Bitwarden Lite and Netdata officially ship as Docker images and this box has no Docker, so there are no honest numbers for them here. On a customer server they go in with Docker.
+
+
+---
+
+## TROUBLESHOOTING.md
+
+# Problems I hit, and the fix for each
+
+Collected from the runbooks in this repo. Each line is something that actually broke on the test box.
+
+## llama.cpp
+
+- **"Latest" release has no Linux files.** The newest tagged release page had no binaries attached. Use a numbered build: `llama-bNNNNN-bin-ubuntu-x64.tar.gz`.
+- **Local curl hangs or returns proxy errors.** An `http_proxy` variable sends even 127.0.0.1 requests to the proxy. Use `curl --noproxy '*'` or set `NO_PROXY=127.0.0.1`.
+- **Anyone on the network can use the server.** No auth by default. Bind to 127.0.0.1, add `--api-key`, or put a login in front.
+
+## Gitea
+
+- **"is not supposed to be run as root".** Run it as a normal user; the data folder must be writable by that user.
+- **"could not lock config file".** `GIT_CONFIG_GLOBAL` points somewhere the Gitea user can't write. Point it at a file inside Gitea's own folder.
+- **Backups.** `gitea dump` makes one archive of data + config. Run it nightly.
+
+## Monica
+
+- **Composer: `curl error 28 ... after 10000 ms`.** Composer's 10 s connect timeout dies on a slow link. Raise `CURLOPT_CONNECTTIMEOUT` in Composer's CurlDownloader, or install from a faster network.
+- **Platform check fails on `ext-intl`.** `--ignore-platform-req=ext-intl` gets the install through; use a PHP with intl for production.
+- **`/login` errors with missing `manifest.json`.** Build the front end: `npm install --legacy-peer-deps && npx vite build`. npm works in place of yarn.
+- **Self-hosted install shows paid-plan limits.** Set `MONICA_SELF_HOSTED=true` in `.env`.
+- **Links drop to http behind a TLS proxy.** Set `APP_URL` to the https address and trust the proxy.
+
+## Standard Notes (npm home-server)
+
+- **`ETARGET` on `@standardnotes/...` packages.** The package pins sub-package versions that were never published, across 1.22.x-1.23.x. Add npm `overrides` pointing each missing one at the newest published version (list in standard-notes.md).
+- **`EBADPLATFORM` for a cbor-extract arm64 package on x64.** `npm install --force`.
+- **"Environment variable AUTH_JWT_SECRET not set" (and others).** Needs JWT_SECRET, AUTH_JWT_SECRET, AUTH_SERVER_ENCRYPTION_SERVER_KEY, ENCRYPTION_SERVER_KEY, PSEUDO_KEY_PARAMS_KEY, VALET_TOKEN_SECRET, REDIS_URL. Generate each with `openssl rand -hex 32`.
+- **Endless ioredis `ENOTFOUND`.** Home-server mode still needs Redis. Run one on 127.0.0.1.
+- **`/admin` open to anyone.** Set `ADMIN_KEY`.
+
+## ONLYOFFICE, Bitwarden Lite, Netdata
+
+Docker-only officially, not tested on this Docker-less box. No made-up fixes here until they are tested.
+
+---
+
+Stuck on one of these on your own server? I'll fix or set it up over a screen share: https://6hn68.gumroad.com/l/ooydy
+
+
+---
+
+## FIT.md
+
+# Who this fits, and who it doesn't
+
+Straight answers so you don't buy a setup you don't need. Numbers are from [TIMINGS.md](TIMINGS.md); everything else is a plain rule of thumb.
+
+## Private AI (llama.cpp)
+
+**Fits**
+- A small team that can't send certain documents to a hosted AI (client files, contracts, patient or HR data) and wants a chat page plus an OpenAI-style API on its own machine.
+- You already own, or will buy, a machine with enough memory for the model you want. The install is the short part: 53 s on my test box with a 0.5B model.
+
+**Doesn't fit**
+- You want hosted-model quality on a laptop CPU. On my test box a 0.5B model generates about 6 tokens/s; bigger models on the same CPU are several times slower. Without a GPU or a big unified-memory machine, a paid API will be better and cheaper.
+- Your usage is light and nothing is sensitive. Pay per token.
+
+## Gitea office set
+
+**Fits**
+- A team of a few developers that wants private repos, issues and a wiki on its own server, with a nightly backup it has actually restored once.
+- Gitea itself was up in 2 min 38 s on the test box; the time you pay for is HTTPS, backups and the restore test.
+
+**Doesn't fit**
+- You're happy on GitHub/GitLab's hosted plans and have no rule about where code lives.
+- You need ONLYOFFICE, Bitwarden Lite or Netdata on a machine without Docker. I haven't measured those here, because they ship as Docker images.
+
+## Standard Notes sync / Monica
+
+**Fits**
+- You want your notes or your contacts-and-reminders data on a server you control, and you're fine with a one-time setup that took 15–25 min on the test box, mostly downloads.
+
+**Doesn't fit**
+- One person, one device. The official apps and their hosted plans are simpler.
+
+## Before you pay
+
+Email 6hn68@proton.me with what you want to run and on what hardware. If a paid API or the vendor's own hosted plan is cheaper for you, I'll say so.
+
+
+---
+
+## services.md
+
+# Paid setup
+
+If you want one of these running on your own machine without doing it yourself, I do the install over a screen share. You keep every password; I don't keep copies of your files.
+
+- Local AI (llama.cpp + chat page + OpenAI-compatible API): from $149
+- Small-office stack (Gitea, ONLYOFFICE, Bitwarden Lite, Netdata, backups, HTTPS): $199 for Gitea + backups, $399 for all four
+- Encrypted notes (Standard Notes sync) and Monica contacts: $149 for one, $249 for both with import
+
+Optional monthly upkeep from $39.
+
+## New candidates — handbooks written, not yet tested or priced
+
+- [Ente](ente.md): encrypted photo backup on the buyer's own server. Handbook done 2026-12-05. Needs a real install first (Docker; official self-host support is limited).
+- [Marker](marker.md): turn a pile of PDFs into Markdown, priced per batch. Handbook done 2026-12-05. Needs a real batch first to measure per-page time.
+- [GoatCounter](goatcounter.md): privacy-friendly site stats as a cheap add-on to an existing install. Handbook done 2026-12-05.
+
+No price and no buy link until each one has a real install behind it.
+
+Buy links: local AI https://6hn68.gumroad.com/l/vheofb · Gitea stack https://6hn68.gumroad.com/l/ooydy · notes/contacts https://6hn68.gumroad.com/l/zebwbu · all three ($449) https://6hn68.gumroad.com/l/jupych
+
+Contact: 6hn68@proton.me. Tell me what hardware you have and what you want running.
