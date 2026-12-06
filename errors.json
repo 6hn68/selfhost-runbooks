@@ -1,0 +1,42 @@
+{
+  "format": "errors-v1",
+  "note": "Real errors hit on the test box, with the fix that worked. Searchable: paste the error message into GitHub search on this repo.",
+  "fields": ["error", "tool", "version", "step", "fix"],
+  "entries": [
+    {
+      "error": "Latest release has no Linux files",
+      "tool": "llama.cpp",
+      "version": "b12973",
+      "step": "downloading the server binary",
+      "fix": "Use a numbered build: llama-bNNNNN-bin-ubuntu-x64.tar.gz, not the 'latest' release page."
+    },
+    {
+      "error": "Local curl hangs or returns proxy errors",
+      "tool": "llama.cpp",
+      "version": "b12973",
+      "step": "first request to 127.0.0.1",
+      "fix": "curl --noproxy '*' or set NO_PROXY=127.0.0.1; an http_proxy variable sends even local requests to the proxy."
+    },
+    {
+      "error": "Gitea is not supposed to be run as root",
+      "tool": "gitea",
+      "version": "28.4.0",
+      "step": "first start",
+      "fix": "Run as a normal user; the data folder must be writable by that user."
+    },
+    {
+      "error": "could not lock config file",
+      "tool": "gitea",
+      "version": "28.4.0",
+      "step": "first start",
+      "fix": "GIT_CONFIG_GLOBAL points somewhere the Gitea user cannot write. Point it at a file inside Gitea's own folder."
+    },
+    {
+      "error": "Composer: curl error 28 after 10000 ms",
+      "tool": "monica",
+      "version": "4.x",
+      "step": "composer install",
+      "fix": "Composer's 10s connect timeout dies on a slow link. Raise CURLOPT_CONNECTTIMEOUT in Composer's CurlDownloader, or install from a faster network."
+    }
+  ]
+}

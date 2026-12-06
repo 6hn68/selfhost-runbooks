@@ -30,6 +30,6 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [mailcow](mailcow.md) | Full company mail server: mailboxes, webmail, calendar, spam filter | not tested yet | handbook from official docs; needs a domain + port 25 open |
 | [authentik](authentik.md) | One login (SSO) for Gitea, ONLYOFFICE, Bitwarden and more | not tested yet | handbook from official docs; add-on to the office stack |
 
-Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md), also as searchable data in [errors.json](errors.json).
 
 More pages get added as I test them. Paid setup details: [services.md](services.md).
