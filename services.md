@@ -17,6 +17,9 @@ If your client needs their data to stay on their own machine, I can do the insta
 - [Ente](ente.md): encrypted photo backup on the buyer's own server. Handbook done 2026-12-05. Needs a real install first (Docker; official self-host support is limited).
 - [Marker](marker.md): turn a pile of PDFs into Markdown, priced per batch. Handbook done 2026-12-05. Needs a real batch first to measure per-page time.
 - [GoatCounter](goatcounter.md): privacy-friendly site stats as a cheap add-on to an existing install. Handbook done 2026-12-05.
+- [RAGFlow](ragflow.md): company knowledge base — staff ask questions, answers cite the company's own documents. Handbook done 2026-12-06. Needs a real install first (4 CPU / 16 GB RAM, Docker; official v1.0.0, Apache-2.0).
+- [mailcow](mailcow.md): full company mail server on the buyer's own VPS — the missing piece of the office stack. Handbook done 2026-12-06. Needs a real install first (domain + DNS + port 25 open; GPL-3.0).
+- [authentik](authentik.md): one login (SSO) for the office-stack apps. Handbook done 2026-12-06. Needs a real install first (Docker; code MIT, enterprise features separate EE license).
 
 No price and no buy link until each one has a real install behind it.
 

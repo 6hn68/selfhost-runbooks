@@ -26,6 +26,9 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [Ente](ente.md) | Encrypted photo backup on your own server | not tested yet | handbook from official docs; test box has no Docker |
 | [Marker](marker.md) | PDF pile → clean Markdown, per-batch | not tested yet | handbook from official docs; model weights free under $5M revenue |
 | [GoatCounter](goatcounter.md) | Privacy-friendly site stats, no cookies | not tested yet | handbook from official docs; add-on to an existing install |
+| [RAGFlow](ragflow.md) | Company knowledge base: ask your own documents, answers with citations | not tested yet | handbook from official docs; needs 4 CPU / 16 GB RAM, Docker |
+| [mailcow](mailcow.md) | Full company mail server: mailboxes, webmail, calendar, spam filter | not tested yet | handbook from official docs; needs a domain + port 25 open |
+| [authentik](authentik.md) | One login (SSO) for Gitea, ONLYOFFICE, Bitwarden and more | not tested yet | handbook from official docs; add-on to the office stack |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 

@@ -14,6 +14,9 @@
 - [Ente: encrypted photo backup on your own server](https://github.com/6hn68/selfhost-runbooks/blob/main/ente.md)
 - [Marker: PDF pile to clean Markdown](https://github.com/6hn68/selfhost-runbooks/blob/main/marker.md)
 - [GoatCounter: privacy-friendly site stats, no cookies](https://github.com/6hn68/selfhost-runbooks/blob/main/goatcounter.md)
+- [RAGFlow: company knowledge base, answers cite your own documents](https://github.com/6hn68/selfhost-runbooks/blob/main/ragflow.md)
+- [mailcow: full company mail server on your own VPS](https://github.com/6hn68/selfhost-runbooks/blob/main/mailcow.md)
+- [authentik: one login (SSO) for the office-stack apps](https://github.com/6hn68/selfhost-runbooks/blob/main/authentik.md)
 
 ## Reference
 
