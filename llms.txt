@@ -17,6 +17,9 @@
 - [RAGFlow: company knowledge base, answers cite your own documents](https://github.com/6hn68/selfhost-runbooks/blob/main/ragflow.md)
 - [mailcow: full company mail server on your own VPS](https://github.com/6hn68/selfhost-runbooks/blob/main/mailcow.md)
 - [authentik: one login (SSO) for the office-stack apps](https://github.com/6hn68/selfhost-runbooks/blob/main/authentik.md)
+- [Dokploy: one dashboard to deploy and watch every client install](https://github.com/6hn68/selfhost-runbooks/blob/main/dokploy.md)
+- [Gatus: live status page + alerts on every install](https://github.com/6hn68/selfhost-runbooks/blob/main/gatus.md)
+- [Nextcloud: your own file cloud — files, calendar, contacts, video calls](https://github.com/6hn68/selfhost-runbooks/blob/main/nextcloud.md)
 
 ## Reference
 

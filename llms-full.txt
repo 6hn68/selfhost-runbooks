@@ -36,6 +36,9 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [RAGFlow](ragflow.md) | Company knowledge base: ask your own documents, answers with citations | not tested yet | handbook from official docs; needs 4 CPU / 16 GB RAM, Docker |
 | [mailcow](mailcow.md) | Full company mail server: mailboxes, webmail, calendar, spam filter | not tested yet | handbook from official docs; needs a domain + port 25 open |
 | [authentik](authentik.md) | One login (SSO) for Gitea, ONLYOFFICE, Bitwarden and more | not tested yet | handbook from official docs; add-on to the office stack |
+| [Dokploy](dokploy.md) | One dashboard to deploy and watch every client install (PaaS) | not tested yet | handbook from official docs; needs Docker, a VPS; management layer for the MSP line |
+| [Gatus](gatus.md) | Live status page + alerts on every install | not tested yet | handbook from official docs; add-on to any install, near-zero cost |
+| [Nextcloud](nextcloud.md) | Your own file cloud: files, calendar, contacts, video calls | not tested yet | handbook from official docs; official All-in-One install, needs Docker + a domain |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
@@ -567,6 +570,147 @@ Then open `https://your-server:9000` and finish the initial setup in the web UI 
 - Buyer: any small team running two or more of the office-stack apps — the Gitea office stack buyer, once they have Gitea + ONLYOFFICE + Bitwarden and are tired of three logins.
 - Sell: one-time install on the buyer's own server, wired into their existing apps, 2FA turned on for everyone, one recovery drill done. Price not set yet — set it after the first real install, sold as an add-on to the office stack, not a standalone product.
 
+## dokploy.md
+
+# Dokploy — one dashboard to deploy and watch every client install (PaaS)
+
+Dokploy is a free, self-hostable Platform as a Service: the open-source answer to Vercel, Netlify and Heroku. One install on a VPS, then every app, database and site is deployed and managed from one web panel instead of by hand over SSH. For the MSP line this is the missing control layer: instead of installing the three setups one by one on each client's machine, the MSP gets a panel where each client install is one click, with backups, HTTPS and monitoring in the same place.
+
+- Source: https://github.com/Dokploy/dokploy (38,928 stars, checked 2026-12-07)
+- License note: GitHub metadata shows NOASSERTION. The repo's LICENSE.MD says content outside any `/proprietary` directory is Apache-2.0; proprietary parts are under LICENSE_PROPRIETARY. Enterprise features (SSO/OIDC/SAML, SCIM, audit logs, whitelabeling, custom roles) need the paid Enterprise plan. Selling installs of the open-source core is fine; don't sell SSO or whitelabeling unless the buyer pays for Enterprise.
+
+## Status: handbook written from official docs, NOT yet tested on my box
+
+My test box has no Docker, and Dokploy installs as Docker containers. I have not run the steps below end to end. Do not sell this as tested until someone runs it on a real install and fills in the timings.
+
+## What the official docs say
+
+From the repo README, one command on a VPS:
+
+```bash
+curl -sSL https://dokploy.com/install.sh | bash
+```
+
+Then open the panel and add apps. What the panel covers, per the README:
+
+- **Applications**: deploy Node.js, PHP, Python, Go, Ruby and more via Nixpacks, buildpacks, a Dockerfile, or a static site. Deploy from GitHub/GitLab/Bitbucket/Gitea, a Docker image, or drag-and-drop, with auto-deploy on push and one-click rollback.
+- **Docker Compose**: native support for Compose and Swarm stacks — the three setups in this repo can each go in as one Compose file.
+- **Databases**: one-click PostgreSQL, MySQL, MariaDB, MongoDB, Redis, libSQL, with scheduled backups to S3-compatible storage.
+- **Templates**: 700+ one-click templates (Plausible, PocketBase, Cal.com and more).
+- **Domains & HTTPS**: Traefik routing with automatic Let's Encrypt certificates, redirects, basic auth, middlewares.
+- **Monitoring**: real-time CPU, memory, storage and network per resource, plus logs shipped to Grafana/Prometheus or others.
+- **Multi-server**: deploy to remote servers and move services between them; AI agents can drive it through the official MCP server.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Does `install.sh` finish on a 2 vCPU / 4 GB VPS, and how long? What does it need (ports 80/443 open, a domain or just an IP)?
+2. Deploy the three setups as Compose stacks inside Dokploy end to end: does the Gitea stack's compose file deploy unchanged, or does Dokploy need its own format?
+3. Backup and restore: back up one app from the panel, delete it, restore it — does the data come back?
+4. HTTPS with a real domain: does Let's Encrypt issue automatically, and does it renew?
+5. Free-core limit: does anything the MSP needs (SSO for the client's staff, audit log, whitelabel) sit behind the Enterprise paywall? If yes, say so in the quote, don't promise it.
+
+## If this becomes a paid setup
+
+- Buyer: an MSP or small dev team that already pays for installs one by one and wants one panel to run them all — the same buyer as the subcontractor line, one step up.
+- Sell: one-time install of Dokploy on the buyer's VPS, the three setups deployed through it, one backup tested, staff shown the panel. Price not set yet — set it after the first real install. Position it as the management layer on top of the $149/$199/$449 setups, not a replacement for them.
+
+## gatus.md
+
+# Gatus — a live status page on every install, so the client sees green before they feel downtime
+
+Gatus is a small self-hosted status page with alerting: it pings your services every minute, shows uptime and response time on a public page, and sends an alert (email, Slack, Telegram, Discord and 40+ more) the moment something fails. The point for a paid install is trust: the client gets a page that proves their services are up, and the MSP gets the alert before the client calls.
+
+- Source: https://github.com/TwiN/gatus (13,054 stars, Apache-2.0, checked 2026-12-07)
+- License note: Apache-2.0. Selling installs and hosted status pages built on it is fine.
+
+## Status: handbook written from official docs, NOT yet tested on my box
+
+My test box has no Docker, and Gatus ships as a Docker image (or a single Go binary). I have not run the steps below end to end. Do not sell this as tested until someone runs it on a real install and fills in the timings.
+
+## What the official docs say
+
+From the repo README, one Docker command:
+
+```bash
+docker run -p 8080:8080 --name gatus ghcr.io/twin/gatus:stable
+```
+
+Configuration is one YAML file (default `config/config.yaml`, or any path via `GATUS_CONFIG_PATH`). Example from the README:
+
+```yaml
+endpoints:
+  - name: website
+    url: "https://twin.sh/health"
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == UP"
+      - "[RESPONSE_TIME] < 300"
+```
+
+It also monitors TCP, DNS, ICMP, SSH, TLS certificate expiry and domain expiry — not just HTTP — and supports endpoint groups, maintenance windows, uptime/response-time badges, and storage in memory, SQLite or Postgres so history survives restarts.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Does the Docker image start on a 1 vCPU / 1 GB box next to the three setups, and how much memory does it use?
+2. Endpoints for the three setups: llama.cpp API health, Gitea login page, ONLYOFFICE, Standard Notes sync, Bitwarden — what URL and condition proves each one is really working, not just answering?
+3. Email alert end to end: stop one service, does the alert arrive, and how fast?
+4. History: restart the container — does the uptime history survive (SQLite/Postgres storage configured)?
+5. Does the status page sit behind the same HTTPS setup as the rest of the office stack, and can the client see it without logging in?
+
+## If this becomes a paid setup
+
+- Buyer: any buyer of the three setups — it is a near-zero-cost add-on to an install they already paid for, and the MSP version is one Gatus watching all of the MSP's client installs from one page.
+- Sell: bundled into every install as "your services come with a live status page", or as a standalone $39-style add-on. Price not set yet — set it after the first real install. The pitch is one line: the client sees green before they ever feel downtime.
+
+## nextcloud.md
+
+# Nextcloud — your own file cloud: files, calendar, contacts, video calls
+
+Nextcloud is a private file cloud: files, contacts and calendars synced across every device, share links for outsiders, and hundreds of apps — Calendar, Contacts, Mail, Talk video calls — on the buyer's own server instead of Google Drive or Dropbox. It is the piece the office stack is missing: Gitea holds the code, Nextcloud holds everything else.
+
+- Source: https://github.com/nextcloud/server (37,743 stars, AGPL-3.0, checked 2026-12-07)
+- Official install method: https://github.com/nextcloud/all-in-one (10,938 stars, AGPL-3.0, checked 2026-12-07)
+- License note: AGPL-3.0. Selling installs is fine; if you change Nextcloud's own code and run it for others, you must share the changed source. Don't brand the service "Nextcloud" — sell it as "your own file cloud".
+
+## Status: handbook written from official docs, NOT yet tested on my box
+
+My test box has no Docker, and the official install (All-in-One) is Docker-based. I have not run the steps below end to end. Do not sell this as tested until someone runs it on a real install and fills in the timings.
+
+## What the official docs say
+
+The official install method is Nextcloud All-in-One (AIO): one master container that sets up Nextcloud + PostgreSQL + Redis + caching, with Nextcloud Office, Talk, backup and antivirus as optional add-ons. From the AIO readme, on Linux with Docker installed (not the snap package):
+
+```bash
+sudo docker run \
+  --init \
+  --sig-proxy=false \
+  --name nextcloud-aio-mastercontainer \
+  --restart always \
+  --publish 80:80 \
+  --publish 8080:8080 \
+  --publish 8443:8443 \
+  --volume nextcloud_aio_mastercontainer:/mnt/docker-aio-config \
+  --volume /var/run/docker.sock:/var/run/docker.sock:ro \
+  ghcr.io/nextcloud-releases/all-in-one:latest
+```
+
+Then open `https://<server-IP>:8080` (self-signed certificate, accept it), enter a domain, and pick the optional containers in the web UI. AIO handles Let's Encrypt certificates automatically, daily Borg backups with one-click restore, and updates from the same UI. No domain yet? AIO can register a free `*.dedyn.io` domain via deSEC from the UI. If Talk video calls are enabled, open port 3478 TCP+UDP. For production the AIO readme suggests its example compose file instead of `docker run`.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Does the master container finish on a 2 vCPU / 4 GB VPS, and how long until the first login?
+2. Nextcloud Office: open a real .docx, edit it in the browser, save — does it round-trip without breaking formatting?
+3. Talk: a video call between two browsers on the installed instance — does it connect without a separate TURN server?
+4. Backup and restore from the AIO UI: back up, wipe, restore — do the files and users come back?
+5. A 1 GB file upload over the web UI, and the phone app syncing one folder — how long, and does it resume after a dropped connection?
+6. Does it live happily next to the Gitea stack on the same box, or does it want its own VPS (ports, memory)?
+
+## If this becomes a paid setup
+
+- Buyer: the same small office that buys the Gitea stack — they already pay for Google Workspace or Dropbox and want the files on their own server. Also any buyer who asks "where do our files live?"
+- Sell: one-time install on the buyer's own VPS, Nextcloud Office turned on, their files migrated in, backup tested once, staff shown the phone app. Price not set yet — set it after the first real install. Position it as the file-cloud add-on to the office stack, priced like the other setups, not as a fourth standalone product.
+
 ---
 
 ## TIMINGS.md
@@ -701,6 +845,9 @@ If your client needs their data to stay on their own machine, I can do the insta
 - [RAGFlow](ragflow.md): company knowledge base — staff ask questions, answers cite the company's own documents. Handbook done 2026-12-06. Needs a real install first (4 CPU / 16 GB RAM, Docker; official v1.0.0, Apache-2.0).
 - [mailcow](mailcow.md): full company mail server on the buyer's own VPS — the missing piece of the office stack. Handbook done 2026-12-06. Needs a real install first (domain + DNS + port 25 open; GPL-3.0).
 - [authentik](authentik.md): one login (SSO) for the office-stack apps. Handbook done 2026-12-06. Needs a real install first (Docker; code MIT, enterprise features separate EE license).
+- [Dokploy](dokploy.md): one dashboard to deploy and manage every client install — the control layer for the MSP line. Handbook done 2026-12-07. Needs a real install first (VPS + Docker; core Apache-2.0, enterprise features separate license).
+- [Gatus](gatus.md): live status page + alerts bundled into every install, so the client sees green before they feel downtime. Handbook done 2026-12-07. Needs a real install first (Docker; Apache-2.0).
+- [Nextcloud](nextcloud.md): your own file cloud — the office stack's missing piece. Handbook done 2026-12-07. Needs a real install first (Docker + domain, official All-in-One; AGPL-3.0).
 
 No price and no buy link until each one has a real install behind it.
 

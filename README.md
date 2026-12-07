@@ -29,6 +29,9 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [RAGFlow](ragflow.md) | Company knowledge base: ask your own documents, answers with citations | not tested yet | handbook from official docs; needs 4 CPU / 16 GB RAM, Docker |
 | [mailcow](mailcow.md) | Full company mail server: mailboxes, webmail, calendar, spam filter | not tested yet | handbook from official docs; needs a domain + port 25 open |
 | [authentik](authentik.md) | One login (SSO) for Gitea, ONLYOFFICE, Bitwarden and more | not tested yet | handbook from official docs; add-on to the office stack |
+| [Dokploy](dokploy.md) | One dashboard to deploy and watch every client install (PaaS) | not tested yet | handbook from official docs; needs Docker, a VPS; management layer for the MSP line |
+| [Gatus](gatus.md) | Live status page + alerts on every install | not tested yet | handbook from official docs; add-on to any install, near-zero cost |
+| [Nextcloud](nextcloud.md) | Your own file cloud: files, calendar, contacts, video calls | not tested yet | handbook from official docs; official All-in-One install, needs Docker + a domain |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md), also as searchable data in [errors.json](errors.json).
 

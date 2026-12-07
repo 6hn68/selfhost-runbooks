@@ -20,6 +20,9 @@ If your client needs their data to stay on their own machine, I can do the insta
 - [RAGFlow](ragflow.md): company knowledge base — staff ask questions, answers cite the company's own documents. Handbook done 2026-12-06. Needs a real install first (4 CPU / 16 GB RAM, Docker; official v1.0.0, Apache-2.0).
 - [mailcow](mailcow.md): full company mail server on the buyer's own VPS — the missing piece of the office stack. Handbook done 2026-12-06. Needs a real install first (domain + DNS + port 25 open; GPL-3.0).
 - [authentik](authentik.md): one login (SSO) for the office-stack apps. Handbook done 2026-12-06. Needs a real install first (Docker; code MIT, enterprise features separate EE license).
+- [Dokploy](dokploy.md): one dashboard to deploy and manage every client install — the control layer for the MSP line. Handbook done 2026-12-07. Needs a real install first (VPS + Docker; core Apache-2.0, enterprise features separate license).
+- [Gatus](gatus.md): live status page + alerts bundled into every install, so the client sees green before they feel downtime. Handbook done 2026-12-07. Needs a real install first (Docker; Apache-2.0).
+- [Nextcloud](nextcloud.md): your own file cloud — the office stack's missing piece. Handbook done 2026-12-07. Needs a real install first (Docker + domain, official All-in-One; AGPL-3.0).
 
 No price and no buy link until each one has a real install behind it.
 
