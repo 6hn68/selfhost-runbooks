@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Errors I actually hit - selfhost-runbooks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2em auto;padding:0 1em;line-height:1.5}
+input{width:100%;padding:.6em;font-size:1em;margin:1em 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:.5em;text-align:left;vertical-align:top}</style>
+</head><body>
+<h1>Errors I actually hit</h1>
+<p>Real errors from the test box, with the fix that worked. Paste your error message in the box to filter. Data: <a href="errors.json">errors.json</a>. Back to <a href="./">runbooks</a>.</p>
+<input id="q" type="search" placeholder="Filter by error, tool, or fix..." autofocus>
+<table><thead><tr><th>Error</th><th>Tool</th><th>Version</th><th>Step</th><th>Fix that worked</th></tr></thead>
+<tbody id="rows">
+<tr><td>Latest release has no Linux files</td><td>llama.cpp</td><td>b12973</td><td>downloading the server binary</td><td>Use a numbered build: llama-bNNNNN-bin-ubuntu-x64.tar.gz, not the &#x27;latest&#x27; release page.</td></tr>
+<tr><td>Local curl hangs or returns proxy errors</td><td>llama.cpp</td><td>b12973</td><td>first request to 127.0.0.1</td><td>curl --noproxy &#x27;*&#x27; or set NO_PROXY=127.0.0.1; an http_proxy variable sends even local requests to the proxy.</td></tr>
+<tr><td>Gitea is not supposed to be run as root</td><td>gitea</td><td>28.4.0</td><td>first start</td><td>Run as a normal user; the data folder must be writable by that user.</td></tr>
+<tr><td>could not lock config file</td><td>gitea</td><td>28.4.0</td><td>first start</td><td>GIT_CONFIG_GLOBAL points somewhere the Gitea user cannot write. Point it at a file inside Gitea&#x27;s own folder.</td></tr>
+<tr><td>Composer: curl error 28 after 10000 ms</td><td>monica</td><td>4.x</td><td>composer install</td><td>Composer&#x27;s 10s connect timeout dies on a slow link. Raise CURLOPT_CONNECTTIMEOUT in Composer&#x27;s CurlDownloader, or install from a faster network.</td></tr>
+</tbody></table>
+<script>
+var q=document.getElementById('q');
+q.addEventListener('input',function(){
+  var needle=q.value.toLowerCase();
+  document.querySelectorAll('#rows tr').forEach(function(r){
+    r.style.display=r.textContent.toLowerCase().indexOf(needle)>-1?'':'none';
+  });
+});
+</script>
+</body></html>

@@ -6,9 +6,9 @@ GoatCounter is web analytics without personal tracking: no cookies, no unique vi
 - License: EUPL 1.2 (slightly modified; LICENSE file in the repo). Copyleft: if you distribute a modified version, share the source. The `count.js` snippet itself is ISC.
 - Needs almost nothing: one static binary, SQLite by default, Postgres optional.
 
-## Status: handbook written from official docs, NOT yet tested on my box
+## Status: TESTED on my box, 2026-12-07
 
-I have not run GoatCounter on this machine. The commands below are copied from the repo README, not from a run.
+Ran v2.7.0 on the test box (4 CPU limited to 1.5, 8 GB RAM, Ubuntu 24.04, no Docker). Binary is 13.9 MB, one file. `db create site` took 0.34 s. Server up in about 3 s, homepage answered 200, the `/count` tracking pixel answered 200, idle RAM about 61 MB. Two gotchas the README does not spell out: create the database with `-createdb` and the `sqlite3+file` connection string form, or the create command fails saying the database does not exist; and the homepage redirects (303) to login when the request host is not the site vhost, which is normal, not a failure.
 
 ## Commands (from the README)
 
@@ -24,10 +24,11 @@ Or the binary:
 goatcounter serve
 ```
 
-Create the first site (wizard at http://localhost:8080, or CLI):
+Create the first site (wizard at http://localhost:8080, or CLI). The database file must be created first, use `-createdb` and the `sqlite3+file` form, or the command fails:
 
 ```bash
-goatcounter db create site -vhost=stats.example.com -user.email=me@example.com
+goatcounter db create site -vhost=stats.example.com -user.email=me@example.com -db 'sqlite3+goatcounter.sqlite3' -createdb
+goatcounter serve -listen=127.0.0.1:8080 -db 'sqlite3+goatcounter.sqlite3'
 ```
 
 Put this on every page you want counted:
@@ -48,5 +49,5 @@ For self-hosted, point `data-goatcounter` at your own domain. The dashboard show
 ## If this becomes a paid add-on
 
 - Buyer: anyone who just had a self-hosted tool installed and wants to know if anybody visits — or any small business that hates the Google Analytics cookie banner.
-- Sell: as a cheap add-on to an existing install, not a standalone product. No price set yet — it takes minutes to add, so it should be priced like an add-on, not a project.
+- Sell: as a cheap add-on to an existing install, not a standalone product. Tested 2026-12-07: v2.7.0, 13.9 MB binary, 0.34 s to create the site, about 61 MB RAM idle, pixel answers 200. No price set yet — it takes minutes to add, so it should be priced like an add-on, not a project.
 - The honest pitch is the privacy line: no personal data collected, no banner needed, data exportable. Do not promise GDPR compliance as a legal opinion.
