@@ -1,7 +1,13 @@
 {
   "format": "errors-v1",
   "note": "Real errors hit on the test box, with the fix that worked. Searchable: paste the error message into GitHub search on this repo.",
-  "fields": ["error", "tool", "version", "step", "fix"],
+  "fields": [
+    "error",
+    "tool",
+    "version",
+    "step",
+    "fix"
+  ],
   "entries": [
     {
       "error": "Latest release has no Linux files",
@@ -37,6 +43,20 @@
       "version": "4.x",
       "step": "composer install",
       "fix": "Composer's 10s connect timeout dies on a slow link. Raise CURLOPT_CONNECTTIMEOUT in Composer's CurlDownloader, or install from a faster network."
+    },
+    {
+      "error": "goatcounter db create site says sqlite3 database doesn't exist",
+      "tool": "GoatCounter",
+      "version": "v2.7.0",
+      "step": "creating the first site",
+      "fix": "Add -createdb and use the sqlite3+file form: goatcounter db create site -vhost=... -db 'sqlite3+goatcounter.sqlite3' -createdb."
+    },
+    {
+      "error": "GoatCounter homepage answers 303 instead of 200",
+      "tool": "GoatCounter",
+      "version": "v2.7.0",
+      "step": "first request after serve",
+      "fix": "Normal: it redirects to login when the request host is not the site vhost. The /count pixel still answers 200."
     }
   ]
 }

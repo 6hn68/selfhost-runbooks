@@ -16,6 +16,8 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:.5
 <tr><td>Gitea is not supposed to be run as root</td><td>gitea</td><td>28.4.0</td><td>first start</td><td>Run as a normal user; the data folder must be writable by that user.</td></tr>
 <tr><td>could not lock config file</td><td>gitea</td><td>28.4.0</td><td>first start</td><td>GIT_CONFIG_GLOBAL points somewhere the Gitea user cannot write. Point it at a file inside Gitea&#x27;s own folder.</td></tr>
 <tr><td>Composer: curl error 28 after 10000 ms</td><td>monica</td><td>4.x</td><td>composer install</td><td>Composer&#x27;s 10s connect timeout dies on a slow link. Raise CURLOPT_CONNECTTIMEOUT in Composer&#x27;s CurlDownloader, or install from a faster network.</td></tr>
+<tr><td>goatcounter db create site says sqlite3 database doesn&#x27;t exist</td><td>GoatCounter</td><td>v2.7.0</td><td>creating the first site</td><td>Add -createdb and use the sqlite3+file form: goatcounter db create site -vhost=... -db &#x27;sqlite3+goatcounter.sqlite3&#x27; -createdb.</td></tr>
+<tr><td>GoatCounter homepage answers 303 instead of 200</td><td>GoatCounter</td><td>v2.7.0</td><td>first request after serve</td><td>Normal: it redirects to login when the request host is not the site vhost. The /count pixel still answers 200.</td></tr>
 </tbody></table>
 <script>
 var q=document.getElementById('q');
