@@ -23,6 +23,9 @@ If your client needs their data to stay on their own machine, I can do the insta
 - [Dokploy](dokploy.md): one dashboard to deploy and manage every client install — the control layer for the MSP line. Handbook done 2026-12-07. Needs a real install first (VPS + Docker; core Apache-2.0, enterprise features separate license).
 - [Gatus](gatus.md): live status page + alerts bundled into every install, so the client sees green before they feel downtime. Handbook done 2026-12-07. Needs a real install first (Docker; Apache-2.0).
 - [Nextcloud](nextcloud.md): your own file cloud — the office stack's missing piece. Handbook done 2026-12-07. Needs a real install first (Docker + domain, official All-in-One; AGPL-3.0).
+- [LocalAI](localai.md): the whole local AI stack in one install — chat, voice, images, document Q&A, team quotas. Upgrade path for the $149 local-AI service (replaces llama.cpp + chat page as the default). Handbook done 2026-12-08. Needs a real install first (Docker; MIT).
+- [LiteLLM](litellm.md): one gateway for every model a team pays for — virtual keys, per-person spend tracking, automatic fallbacks. Add-on to the local-AI service, and the reason to keep paying yearly upkeep. Handbook done 2026-12-08. Needs a real install first (pip install; core MIT, enterprise features separate license).
+- [Delivery standard](delivery-standard.md): Portainer + Prometheus ship with every install from now on — the client can manage their own containers, and problems alert before the client feels them. Handbook done 2026-12-08. Needs a real install first (Portainer Zlib, Prometheus Apache-2.0).
 
 No price and no buy link until each one has a real install behind it.
 

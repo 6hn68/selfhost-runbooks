@@ -35,6 +35,9 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [Gatus](gatus.md) | Live status page + alerts on every install | not tested yet | handbook from official docs; add-on to any install, near-zero cost |
 | [Nextcloud](nextcloud.md) | Your own file cloud: files, calendar, contacts, video calls | not tested yet | handbook from official docs; official All-in-One install, needs Docker + a domain |
 | [Glance](glance.md) | Team homepage: feeds, server stats and Docker status on one page | not tested yet | handbook from official docs; add-on for teams that already have a server |
+| [LocalAI](localai.md) | Local AI workbench: chat, voice, images, document Q&A, team quotas | not tested yet | handbook from official docs; upgrade path for the $149 local-AI service |
+| [LiteLLM](litellm.md) | One gateway for every model: virtual keys, spend tracking, fallbacks | not tested yet | handbook from official docs; billing-gateway add-on to the local-AI service |
+| [Delivery standard](delivery-standard.md) | Portainer + Prometheus on every install: client manages containers, alerts before downtime | not tested yet | handbook from official docs; standard piece, not a standalone sale |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md), also as searchable data in [errors.json](errors.json) and a filterable page, [errors.html](errors.html).
 
