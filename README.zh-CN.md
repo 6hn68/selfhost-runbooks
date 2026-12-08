@@ -11,6 +11,8 @@
 | Standard Notes 同步或 Monica 联系人 | $149 | [Gumroad](https://6hn68.gumroad.com/l/zebwbu) |
 | 三件套全包 | $449 | [Gumroad](https://6hn68.gumroad.com/l/jupych) |
 
+不确定自己的机器能不能装？先花 $9 做个适配检查：[Fit check — will self-hosted AI run on your machine?](https://6hn68.gumroad.com/l/loqwpc)——全额抵安装费，装不起来全额退。装完会看到什么，先看 [装完长什么样](installed-looks-like.md)。
+
 如果付费 API 或厂商自己的托管版对你更便宜，我会直说并退款。不确定合不合适，先读 [FIT.md](FIT.md)。有问题先问：6hn68@proton.me
 
 给代理商和 MSP：我也可以做你客户的分包安装，细节见 [services.md](services.md)。
