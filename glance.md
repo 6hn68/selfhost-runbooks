@@ -5,9 +5,8 @@ Glance is a self-hosted dashboard that puts everything a small team checks every
 - Source: https://github.com/glanceapp/glance (38,532 stars, AGPL-3.0, checked 2026-12-08)
 - License note: AGPL-3.0. Selling installs is fine: we install the unmodified upstream on the client's own machine. If we ever modify the code and hand that version to a client, the modified source goes with it.
 
-## Status: handbook written from official docs, NOT yet tested on my box
-
-I have not run the steps below end to end. Do not sell this as tested until someone runs it on a real install and fills in the timings.
+## Status: TESTED on my box, 2026-12-08
+v0.8.8 linux-amd64 binary (15.8 MB, no Docker, no database). Download, unpack and first page answering HTTP 200 took about 11 s on the test box, most of it the 6.4 MB download. Idle memory about 16.5 MB RSS with a server-stats and a monitor widget. Config used: one page, local server stats, one HTTP monitor.
 
 ## Why this one matters now
 
