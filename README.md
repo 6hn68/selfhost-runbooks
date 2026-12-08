@@ -9,6 +9,8 @@
 | Standard Notes sync or Monica contacts | $149 | [Gumroad](https://6hn68.gumroad.com/l/zebwbu) |
 | All three | $449 | [Gumroad](https://6hn68.gumroad.com/l/jupych) |
 
+不确定自己的机器能不能装？先花 $9 做个适配检查：[Fit check — will self-hosted AI run on your machine?](https://6hn68.gumroad.com/l/loqwpc)——全额抵安装费，装不起来全额退。装完会看到什么，先看 [装完长什么样](installed-looks-like.md)。
+
 If a paid API or the vendor's own hosted plan is cheaper for you, I'll say so and refund. Not sure it fits? Read [FIT.md](FIT.md) first. Questions first: 6hn68@proton.me
 
 Agencies: I also install as a subcontractor for your clients — same setups, quoted per job. Details in [services.md](services.md).
@@ -32,6 +34,7 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [Dokploy](dokploy.md) | One dashboard to deploy and watch every client install (PaaS) | not tested yet | handbook from official docs; needs Docker, a VPS; management layer for the MSP line |
 | [Gatus](gatus.md) | Live status page + alerts on every install | not tested yet | handbook from official docs; add-on to any install, near-zero cost |
 | [Nextcloud](nextcloud.md) | Your own file cloud: files, calendar, contacts, video calls | not tested yet | handbook from official docs; official All-in-One install, needs Docker + a domain |
+| [Glance](glance.md) | Team homepage: feeds, server stats and Docker status on one page | not tested yet | handbook from official docs; add-on for teams that already have a server |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md), also as searchable data in [errors.json](errors.json) and a filterable page, [errors.html](errors.html).
 
