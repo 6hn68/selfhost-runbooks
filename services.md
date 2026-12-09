@@ -23,9 +23,13 @@ If your client needs their data to stay on their own machine, I can do the insta
 - [Dokploy](dokploy.md): one dashboard to deploy and manage every client install — the control layer for the MSP line. Handbook done 2026-12-07. Needs a real install first (VPS + Docker; core Apache-2.0, enterprise features separate license).
 - [Gatus](gatus.md): live status page + alerts bundled into every install, so the client sees green before they feel downtime. Handbook done 2026-12-07. Needs a real install first (Docker; Apache-2.0).
 - [Nextcloud](nextcloud.md): your own file cloud — the office stack's missing piece. Handbook done 2026-12-07. Needs a real install first (Docker + domain, official All-in-One; AGPL-3.0).
+- [Glance](glance.md): team homepage — feeds, server stats and Docker status on one page. Handbook done 2026-12-08. Needs a real install first (Docker; AGPL-3.0).
 - [LocalAI](localai.md): the whole local AI stack in one install — chat, voice, images, document Q&A, team quotas. Upgrade path for the $149 local-AI service (replaces llama.cpp + chat page as the default). Handbook done 2026-12-08. Needs a real install first (Docker; MIT).
 - [LiteLLM](litellm.md): one gateway for every model a team pays for — virtual keys, per-person spend tracking, automatic fallbacks. Add-on to the local-AI service, and the reason to keep paying yearly upkeep. Handbook done 2026-12-08. Needs a real install first (pip install; core MIT, enterprise features separate license).
 - [Delivery standard](delivery-standard.md): Portainer + Prometheus ship with every install from now on — the client can manage their own containers, and problems alert before the client feels them. Handbook done 2026-12-08. Needs a real install first (Portainer Zlib, Prometheus Apache-2.0).
+- [LibreChat](librechat.md): one chat page for every model — Agents, MCP tools, multi-user with an admin panel. Front-end upgrade for the $149 local-AI service. Handbook done 2026-12-09. Needs a real install first (Docker Compose; MIT).
+- [vLLM](vllm.md): high-throughput LLM serving — OpenAI-compatible API, many users at once on one GPU. Performance tier for the local-AI service. Handbook done 2026-12-09. Needs a real install first, on a GPU machine (pip install; Apache-2.0; model weights licensed separately).
+- [OpenSign](opensign.md): free e-signing — contracts, templates, audit trail with completion certificate. Signing module for the office stack. Handbook done 2026-12-09. Needs a real install first (Docker; README says AGPL-3.0, GitHub license field shows NOASSERTION — read the LICENSE file before selling).
 
 No price and no buy link until each one has a real install behind it.
 

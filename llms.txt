@@ -20,6 +20,13 @@
 - [Dokploy: one dashboard to deploy and watch every client install](https://github.com/6hn68/selfhost-runbooks/blob/main/dokploy.md)
 - [Gatus: live status page + alerts on every install](https://github.com/6hn68/selfhost-runbooks/blob/main/gatus.md)
 - [Nextcloud: your own file cloud — files, calendar, contacts, video calls](https://github.com/6hn68/selfhost-runbooks/blob/main/nextcloud.md)
+- [Glance: team homepage — feeds, server stats and Docker status on one page](https://github.com/6hn68/selfhost-runbooks/blob/main/glance.md)
+- [LocalAI: local AI workbench — chat, voice, images, document Q&A, team quotas](https://github.com/6hn68/selfhost-runbooks/blob/main/localai.md)
+- [LiteLLM: one gateway for every model — virtual keys, spend tracking, fallbacks](https://github.com/6hn68/selfhost-runbooks/blob/main/litellm.md)
+- [Delivery standard: Portainer + Prometheus on every install](https://github.com/6hn68/selfhost-runbooks/blob/main/delivery-standard.md)
+- [LibreChat: one chat page for every model — Agents, MCP, multi-user](https://github.com/6hn68/selfhost-runbooks/blob/main/librechat.md)
+- [vLLM: high-throughput LLM serving — OpenAI-compatible API](https://github.com/6hn68/selfhost-runbooks/blob/main/vllm.md)
+- [OpenSign: free e-signing — contracts, templates, audit trail](https://github.com/6hn68/selfhost-runbooks/blob/main/opensign.md)
 
 ## Reference
 

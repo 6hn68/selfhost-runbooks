@@ -39,6 +39,13 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [Dokploy](dokploy.md) | One dashboard to deploy and watch every client install (PaaS) | not tested yet | handbook from official docs; needs Docker, a VPS; management layer for the MSP line |
 | [Gatus](gatus.md) | Live status page + alerts on every install | not tested yet | handbook from official docs; add-on to any install, near-zero cost |
 | [Nextcloud](nextcloud.md) | Your own file cloud: files, calendar, contacts, video calls | not tested yet | handbook from official docs; official All-in-One install, needs Docker + a domain |
+| [Glance](glance.md) | Team homepage: feeds, server stats and Docker status on one page | not tested yet | handbook from official docs; add-on for teams that already have a server |
+| [LocalAI](localai.md) | Local AI workbench: chat, voice, images, document Q&A, team quotas | not tested yet | handbook from official docs; upgrade path for the $149 local-AI service |
+| [LiteLLM](litellm.md) | One gateway for every model: virtual keys, spend tracking, fallbacks | not tested yet | handbook from official docs; billing-gateway add-on to the local-AI service |
+| [Delivery standard](delivery-standard.md) | Portainer + Prometheus on every install: client manages containers, alerts before downtime | not tested yet | handbook from official docs; standard piece, not a standalone sale |
+| [LibreChat](librechat.md) | One chat page for every model: Agents, MCP, multi-user | not tested yet | handbook from official docs; front-end upgrade for the $149 local-AI service |
+| [vLLM](vllm.md) | High-throughput LLM serving: OpenAI-compatible API, many users at once | not tested yet | handbook from official docs; needs a GPU; performance tier for the local-AI service |
+| [OpenSign](opensign.md) | Free e-signing: contracts, templates, audit trail | not tested yet | handbook from official docs; signing module for the office stack; AGPL-3.0 per README, GitHub field NOASSERTION |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
@@ -713,6 +720,350 @@ Then open `https://<server-IP>:8080` (self-signed certificate, accept it), enter
 
 ---
 
+## glance.md
+
+# Glance — one team homepage: feeds, server stats and Docker status on a single page
+
+Glance is a self-hosted dashboard that puts everything a small team checks every day on one page: RSS feeds, subreddit and Hacker News posts, weather, YouTube uploads, Twitch channels, market prices, Docker container status and server stats. One YAML file describes the whole page. It ships as a single Go binary under 20 MB or a Docker image, with no database.
+
+- Source: https://github.com/glanceapp/glance (38,532 stars, AGPL-3.0, checked 2026-12-08)
+- License note: AGPL-3.0. Selling installs is fine: we install the unmodified upstream on the client's own machine. If we ever modify the code and hand that version to a client, the modified source goes with it.
+
+## Status: TESTED on my box, 2026-12-08
+v0.8.8 linux-amd64 binary (15.8 MB, no Docker, no database). Download, unpack and first page answering HTTP 200 took about 11 s on the test box, most of it the 6.4 MB download. Idle memory about 16.5 MB RSS with a server-stats and a monitor widget. Config used: one page, local server stats, one HTTP monitor.
+
+## Why this one matters now
+
+The current cut is small teams that already have a server. Those teams already run things, but nobody looks at them in one place. Glance is the cheapest visible win in the whole catalogue: it costs almost no RAM, it takes minutes, and the client sees it every day. It is the "front door" add-on that makes the rest of the stack feel like one product instead of five installs.
+
+## What the official docs say
+
+From the repo README, the recommended Docker Compose install:
+
+```bash
+mkdir glance && cd glance && curl -sL https://github.com/glanceapp/docker-compose-template/archive/refs/heads/main.tar.gz | tar -xzf - --strip-components 2
+docker compose up -d
+```
+
+Or by hand, one service:
+
+```yaml
+services:
+  glance:
+    container_name: glance
+    image: glanceapp/glance
+    restart: unless-stopped
+    volumes:
+      - ./config:/app/config
+    ports:
+      - 8080:8080
+```
+
+The whole page is one YAML file (`config/glance.yml`). Pages contain columns, columns contain widgets. A starting template ships in the repo at `docs/glance.yml`. Widgets include RSS, Reddit, Hacker News, weather, YouTube uploads, Twitch, markets, Docker container status, server stats, and custom API / iframe / HTML widgets. Pages load in about a second uncached, and data is only fetched when the page loads — nothing updates in the background, a refresh pulls fresh data.
+
+Two things the README does not spell out that matter for a paid install:
+
+- There is no login screen in the README. Treat the port as public: whoever can reach it sees every widget, including server stats and container names. Put it behind the same reverse proxy and HTTPS as the rest of the stack, or keep it on the internal network only.
+- The page does not auto-refresh. If a client expects a live monitoring screen, say so up front: Glance is a start page you glance at, not a live monitor. Live alerting is what Gatus is for.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Does it start on a 1 vCPU / 1 GB box next to the three setups, and how much memory does it use at idle?
+2. Docker status widget: does it see the host Docker socket, and what has to be mounted for it to list containers?
+3. Server stats widget: what does it show on a plain VPS, and is any of it misleading on a shared host?
+4. HTTPS: does it sit behind the same reverse proxy as Gitea, and does the client reach it without a port number?
+5. First-load template for a small team: their RSS sources, their server stats, their Docker containers, one markets widget — what does the YAML look like, and how long does it take to write?
+6. Confirm how login/auth works in the version installed. If there is built-in username/password auth, document it; if not, document the reverse-proxy rule that keeps it private.
+
+## If this becomes a paid setup
+
+- Buyer: any small team that already has a server — the new cut. It is a near-zero-cost add-on to an install they already paid for, and the natural first thing to show a team that has never seen their own server in one place.
+- Sell: bundled into the office set as "your team gets a homepage", or as a standalone add-on. Price not set yet — set it after the first real install. The pitch is one line: everything your team checks every day, on one page, on your own server.
+
+---
+
+## localai.md
+
+# LocalAI — the whole local AI stack in one install
+
+LocalAI is an OpenAI-compatible local AI engine: chat, image generation, speech-to-text, text-to-speech, video and knowledge-base Q&A, all running on the client's own machine. Any existing AI software that talks to the OpenAI API can point at it without code changes. It runs without a GPU (slower) and faster with one. It also ships team features the current A service does not have: multiple users, per-user quotas, shared folders and a plugin marketplace (Office, email, calendar).
+
+- Source: https://github.com/mudler/LocalAI (50,751 stars, MIT, checked 2026-12-08)
+- License note: MIT. Selling installs is fine: we install the unmodified upstream on the client's own machine. Model weights each carry their own license — check the license of every model before a commercial install.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-08
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid upgrade. Do not price it until one real install has run.
+
+## Why this one matters now
+
+The current A service is "install llama.cpp + a chat page + an OpenAI-compatible API". That is one model doing text chat. LocalAI turns the same job into "an AI workbench your whole team can use on day one": chat plus voice, images and document Q&A, with per-person quotas so the boss can see who uses what. Same install visit, visibly more product — this is the upgrade that lets the A service hold its $149 price against the ¥39-per-install sellers instead of racing them down.
+
+## What the official docs say
+
+From the repo README, the install is one command:
+
+```bash
+docker compose up -d
+```
+
+Models come from Hugging Face (free downloads). LocalAI supports 80+ backends, so one install can serve text, image, audio and embedding models behind the same OpenAI-compatible endpoints. Team features (multi-user, quotas, shared folders, plugins) are built in.
+
+Two things the README does not spell out that matter for a paid install:
+
+- The client's hardware decides what actually runs. A 7B text model is the realistic floor for a CPU-only box; image and video models need a GPU with enough VRAM. Verify the hardware before promising a feature list — the fit check exists for exactly this.
+- LocalAI is the engine, not the whole product. The client still needs a chat front end, a model-picking policy (which model for which job) and a backup story for their documents and chat history. Those are part of the paid install, not something LocalAI ships.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. `docker compose up -d` on the test box: does it start, and how long to the first chat answer with a 7B-class model?
+2. Chat + upload a PDF and ask it questions: does the built-in knowledge-base Q&A work out of the box, or does it need extra setup?
+3. Voice in and out (speech-to-text, text-to-speech) and one image generation: which of these work CPU-only, and which need a GPU?
+4. Multi-user: create two users with different quotas, confirm the quota actually limits use.
+5. Point an existing OpenAI-API client at it with no code change: does it answer?
+6. RAM/CPU at idle and under one chat session, on the 4 vCPU / 8 GB test box with no GPU.
+7. How models are updated and how the data directory is backed up — the restore step has to be documented before any client install.
+
+## If this becomes a paid setup
+
+- Buyer: the same small teams as the A service, plus teams that want more than text chat — a studio that wants voice notes transcribed, a shop that wants product photos generated, a team that wants to ask questions of its own documents.
+- Sell: as the upgraded A service ("local AI workbench" instead of "local chat"), same $149 starting price, or as an upgrade to an existing llama.cpp install. Price not set until the first real install runs. The pitch is one line: your whole team gets ChatGPT-style chat, voice, images and document Q&A, on your own server, with no monthly bill to OpenAI.
+
+---
+
+## litellm.md
+
+# LiteLLM — one gateway for every model a team pays for
+
+LiteLLM is a universal adapter for large models: OpenAI, Claude, Gemini and Chinese models all speak different APIs, and LiteLLM makes them look like one. Run as a gateway it also hands out virtual keys per person, records how much each person spent, picks a cheaper model automatically, and applies rate limits. Local models and cloud models can be mixed behind the same endpoint.
+
+- Source: https://github.com/BerriAI/litellm (64,737 stars, checked 2026-12-08)
+- License note: core is MIT (everything outside the `litellm/enterprise/` directory). Enterprise-directory features carry a separate commercial license — do not sell those as open source.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-08
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid add-on. Do not price it until one real install has run.
+
+## Why this one matters now
+
+Teams that use AI do not use one model: they pay OpenAI for one job, Claude for another, a local model for private documents. Nobody sees the total bill, and nobody knows which model is the cheapest for each job. A LiteLLM gateway is the add-on that answers "who spent what, and what could we have saved" — and it is the natural reason for a client to keep paying a yearly upkeep fee. It also pairs with LocalAI: the gateway routes private questions to the local model and the rest to the cloud, through one address.
+
+## What the official docs say
+
+From the repo README:
+
+```bash
+pip install litellm
+litellm --model gpt-4o
+```
+
+That starts the gateway. Virtual keys, per-key spend tracking, model fallbacks and rate limiting are gateway features. The client keeps their own API keys; the gateway only routes through them.
+
+Two things the README does not spell out that matter for a paid install:
+
+- Whoever runs the gateway can see the API keys that pass through it. The install contract must say the keys stay the client's, the gateway runs on the client's machine, and we keep no copy. This is a trust point, not a technical one — say it before the install, not after.
+- Upstream models change prices and APIs. A gateway that worked in December can break or get more expensive in January. The upkeep fee covers watching for that; a one-off install does not.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Gateway up with two models (one OpenAI-style, one Chinese model): does one client call work through the same endpoint for both?
+2. Virtual keys: issue one key per person, confirm spend tracking records each key separately.
+3. Fallback: kill the primary model entry and confirm requests fall over to the backup instead of failing.
+4. Mix a local model (LocalAI endpoint) with a cloud model behind the same gateway: does routing by model name work?
+5. Produce the "what your team could save per month" sheet from real tracked spend — the number that justifies the add-on price.
+6. Backup and restore of the gateway config and key database.
+
+## If this becomes a paid setup
+
+- Buyer: any small team already paying for two or more AI services, or any A-service client who also uses cloud models. The buyer is usually the boss who sees the AI bill, not the developer.
+- Sell: as an add-on to the A service ("one bill, one door for every model"), or standalone as a team AI billing gateway. Price not set until the first real install runs. The pitch is one line: one address for every model you pay for, and a monthly sheet that shows who spent what.
+
+---
+
+## delivery-standard.md
+
+# Delivery standard — what every paid install ships with
+
+Every paid install now ships with the same two standard pieces, on top of the thing the client actually bought. The client does not pay extra for them; they exist so the client can see their own system, and so problems get found before the client feels them.
+
+## The two pieces
+
+### Portainer — the client can manage their own containers
+
+Portainer puts a web panel on top of Docker: start/stop containers, read logs, change config, manage images — no command line. It can manage several servers from one panel.
+
+- Source: https://github.com/portainer/portainer (38,982 stars, Zlib, checked 2026-12-08)
+- License note: Zlib, permissive. But the free Community Edition is officially positioned for personal / learning / non-production use; the Business Edition (RBAC, audit logs, SSO) is paid. Do not promise Business features on a Community install.
+- Install: one `docker run`, browser opens the panel.
+
+Rules for our installs:
+
+- HTTPS + strong password + IP allowlist. The panel is a high-privilege entry point: anyone in can stop the client's services. Treat it like a root password.
+- Show the client, on the handover call, how to restart a container and where the logs are. If they never open it, it still did its job the day something breaks and they can.
+- Never present Community Edition as the paid Business Edition.
+
+### Prometheus (+ Grafana) — alerts before downtime
+
+Prometheus scrapes CPU, memory, disk, website-up status and other metrics on a schedule, and fires alerts when a threshold is crossed. With Grafana it also makes the dashboard the client looks at.
+
+- Source: https://github.com/prometheus/prometheus (68,328 stars, Apache-2.0, checked 2026-12-08)
+- License note: Apache-2.0. Free to install and sell installs of.
+- Install: one Docker command; exporters for the metrics, Grafana for the dashboards.
+
+Rules for our installs:
+
+- Ship with at least three alert rules on day one: disk over 80%, the client's main site not answering, and the backup job not completing. An alert nobody configured is not monitoring.
+- Agree in writing whose job it is to act on an alert. The install covers "you get told"; acting on it is the upkeep plan, not the install.
+- Ship with ready-made dashboards and alert rules. Do not hand over an empty system and call it monitoring.
+- Prometheus keeps the metrics; the live status page the client shares with their own customers is Gatus ([gatus.md](gatus.md)). Prometheus alerts us, Gatus shows green to the world.
+
+## What "standard" means in practice
+
+- Added to every new install from 2026-12-08 on. Existing installs get offered as part of the yearly upkeep visit, not retrofitted for free.
+- Cost to us is near zero (both are free software, light on RAM). The value is fewer "is it down?" calls and a concrete reason for the upkeep fee: "we watch it, you get told first."
+- Both pieces are NOT YET TESTED on our test box. The handbook is from the official docs; a real install of each is still the gate before either is promised to a client. Until then, this page is a plan, not a claim.
+
+---
+
+## librechat.md
+
+# LibreChat — the chat front end that turns the local-AI install into a product
+
+LibreChat is a self-hosted AI chat platform: one web page for OpenAI, Claude, Gemini, DeepSeek and local models, with Agents, Subagents, MCP tools, a code interpreter, web search, file chat, voice and image generation, and multi-user access with an admin panel. Version 0.8.9 adds Chat Projects, passkeys, Agent Channels (Slack), background responses and resumable streams.
+
+- Source: https://github.com/danny-avila/LibreChat (now LibreChat-AI/LibreChat), 48,022 stars, MIT, checked 2026-12-09
+- License note: MIT. Selling installs is fine: we install the unmodified upstream on the client's own machine. The client's model API keys belong to the client — never store a client's keys, and never pay for a client's API use out of our own account.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-09
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid upgrade. Do not price it until one real install has run.
+
+## Why this one matters now
+
+The current A service is "install a model + a chat page + an OpenAI-compatible API". The client actually lives in the chat page, and the chat page is the thinnest part of what we sell. LibreChat is the front end that makes the same install feel like a product instead of a demo: switch models mid-chat, build no-code Agents with MCP tools, give each staff member their own login, and let the boss manage users and permissions from an admin panel. Same install visit, visibly more product — this is the piece that lets the A service hold its $149 price and justify an extra charge per user or per model, instead of racing the ¥39-per-install sellers down.
+
+## What the official docs say
+
+From the repo README, LibreChat ships as Docker Compose stacks for one-command setup (the repo has `docker-compose.yml`, `deploy-compose.yml` and `.env.example`). The admin panel is bundled with the Compose stacks: manage users, groups, roles and configuration overrides from the browser, without redeploying. Custom endpoints take any OpenAI-compatible API with no proxy required, so a local model (Ollama, llama.cpp, LocalAI, vLLM) sits next to cloud models in the same dropdown. Agents support MCP servers, file search, code execution and Skills (`SKILL.md` bundles).
+
+Two things the README does not spell out that matter for a paid install:
+
+- LibreChat is the front end, not the model. The client still needs a model behind it — a local engine (the A service itself) or cloud API keys they pay for. The paid install is "front end + model + accounts", not just the front end.
+- The first account and the admin role need confirming on a real install: the check list below includes verifying who becomes admin and how roles limit what a user can see and spend. Do not promise per-user spend limits until that is verified working.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. `docker compose up -d` on the test box: does it start, and how long to the first chat answer?
+2. First account: who becomes admin, and can roles actually limit models and features per user?
+3. Connect one local model (via the A service's OpenAI-compatible endpoint) and one cloud model: can both be used from the same page, and can you switch mid-chat?
+4. Build one Agent with a single MCP tool and a preset prompt: does it run, and can it be shared with one user group only?
+5. Upload a file and ask questions about it; try one code-interpreter task.
+6. RAM/CPU at idle and under one chat session, on the 4 vCPU / 8 GB test box with no GPU.
+7. How the data directory (MongoDB) is backed up and restored — the restore step has to be documented before any client install.
+
+## If this becomes a paid setup
+
+- Buyer: the same small teams as the A service, plus any team that wants one chat page for every model they pay for — a studio, a shop, a training company.
+- Sell: as the upgraded A service ("local AI workbench with a proper front end"), base $149 unchanged, with an extra charge per user seat or per connected model once the first real install has run. Price not set until then. The pitch is one line: your whole team gets one chat page for every AI you use, on your own server, with no monthly bill to OpenAI for the software itself.
+
+---
+
+## vllm.md
+
+# vLLM — the inference engine that turns a local model into a service that can take real traffic
+
+vLLM is a fast, high-throughput inference and serving engine for large language models. PagedAttention, continuous batching, chunked prefill and prefix caching let one GPU serve many users at once with low latency; it serves an OpenAI-compatible API (plus Anthropic Messages API and gRPC), supports 200+ Hugging Face model architectures, quantization (FP8, INT8, GPTQ, AWQ and more), structured outputs, tool calling and multi-LoRA. Originally from the Sky Computing Lab at UC Berkeley.
+
+- Source: https://github.com/vllm-project/vllm, 98,554 stars, Apache-2.0, checked 2026-12-09
+- License note: Apache-2.0 for vLLM itself. Model weights each carry their own license — Qwen, Llama and the rest are licensed separately, so check the license of every model before a commercial install and never bundle weights as if they were vLLM's.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-09
+
+No install has been run yet, and the test box has no GPU. The checks in "What to check on a real install" are the gate before this becomes a paid upgrade. Do not price it until one real install has run on a GPU machine.
+
+## Why this one matters now
+
+The A service today is "a model on a box that one person chats with". The moment a team — or a customer-facing app — hits the same model, Ollama-style single serving falls over: one long answer blocks everyone else, and there is no number for how slow it gets. vLLM is the upgrade that turns "a model on a box" into "an API service with measured latency": concurrent requests, a load-test report, and an OpenAI-compatible endpoint that existing software can point at with no code change. That is the thing a paying team actually needs, and it is the reason to charge for a performance tier instead of a flat install fee.
+
+## What the official docs say
+
+From the repo README, install with `uv` (recommended) or `pip`:
+
+```bash
+uv pip install vllm
+vllm download-kernels  # precompiled kernels for faster startup
+```
+
+Serve a model with `vllm serve <model>`. The README lists support for NVIDIA, AMD and Intel GPUs, Google TPUs, Huawei Ascend and more — and x86/ARM CPUs — but serving a real model at usable speed needs a GPU; the CPU path exists, it is not the selling point.
+
+Two things the README does not spell out that matter for a paid install:
+
+- The hardware decides the product. A small model on a small GPU is a different service from a large model on a large GPU, and the price has to follow the hardware. The check list below starts with writing down three hardware tiers before quoting anyone.
+- vLLM is the engine, not the whole product. The client still needs a model picked for their job, a front end (LibreChat or their own app), and a backup story. Those are part of the paid install, not something vLLM ships.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Write down three hardware tiers first (small / mid / large model, VRAM each needs) — can we state from the docs how much VRAM Qwen3-8B needs to serve?
+2. On a GPU machine: `vllm serve` one model, measure time-to-first-token and tokens/s for 1, 5 and 20 concurrent requests.
+3. Point an existing OpenAI-API client at the vLLM endpoint with no code change: does it answer?
+4. Quantization: same model in FP16 vs FP8/INT8 — how much faster, and does answer quality visibly drop on the client's kind of task?
+5. Restart behavior: does the service come back up on its own, and how long to first answer after a reboot?
+6. RAM/VRAM at idle and under load, and what happens when the GPU runs out of memory mid-request.
+
+## If this becomes a paid setup
+
+- Buyer: teams that already have a GPU server, dev teams, and startups building an AI app on their own models — anyone who has outgrown "one person chatting with Ollama".
+- Sell: per project (deploy + tuning + a load-test report), as the advanced tier of the A service. Only sell to clients with a GPU — ask for the card model before quoting. Price not set until the first GPU run has produced real latency numbers. The pitch is one line: your model answers many people at once, through the same API your software already speaks, with a report that proves how fast it is.
+
+---
+
+## opensign.md
+
+# OpenSign — free, self-hosted e-signing (the DocuSign alternative) for the office stack
+
+OpenSign is a free, open-source electronic signature platform: sign PDFs online, invite multiple signers in sequence, use templates, verify guest signers by email OTP, and keep audit trails with a completion certificate for every signed document. It also has an API and Zapier integration, so signing can plug into other tools.
+
+- Source: https://github.com/OpenSignLabs/OpenSign, 7,403 stars, checked 2026-12-09
+- License note: the README says OpenSign is "licensed under the AGPL-3 License", but GitHub's license field shows Other (NOASSERTION). Read the LICENSE file in the repo before any commercial use — do not rely on the badge alone. AGPL-3.0 means: selling installs is fine; if you change OpenSign's own code and run it for others, you must share the changed source. And never promise legal validity: under the E-Signature Law only a "reliable electronic signature" equals handwriting. The platform is technology, not a legal opinion — say so in the contract.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-09
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid add-on. Do not price it until one real install has run.
+
+## Why this one matters now
+
+The B stack (Gitea + ONLYOFFICE + Bitwarden + Netdata) is an office suite with no signing step — and trade clients sign contracts, quotes and NDAs every day. Today that means paying DocuSign, or printing and scanning. OpenSign closes that loop on the same server, reusing the same ops: one box, one backup, one login story. It is the B stack's missing module, not a fourth standalone product — "office stack + e-sign" as one package, which is exactly the shape a small trade company buys.
+
+## What the official docs say
+
+From the repo README, the simplest install is the official Docker images, one command on Linux/macOS:
+
+```bash
+export HOST_URL=https://opensign.yourdomain.com && curl --remote-name-all https://raw.githubusercontent.com/OpenSignLabs/OpenSign/main/docker-compose.yml https://raw.githubusercontent.com/OpenSignLabs/OpenSign/main/Caddyfile https://raw.githubusercontent.com/OpenSignLabs/OpenSign/main/.env.local_dev && mv .env.local_dev .env.prod && docker compose up --force-recreate
+```
+
+Two things the README does spell out that matter for a paid install:
+
+- The default MongoDB instance used in deployment is not persistent and will be cleared on every restart. To retain data, configure and supply your own MongoDB connection URL. A client install that loses every signed document on reboot is worse than no install — the persistence step is part of the job, not an extra.
+- Features that matter for trade clients are all in the README: multi-signer support with enforced signing sequence, PDF templates, expiring documents and rejection with a reason, guest-signer email OTP verification, audit trails with timestamps/IP/email/phone, and a completion certificate generated when a document is completed.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Run the official Docker command on the test box: does it start, and how long to the first login?
+2. Configure a real MongoDB connection, then restart the stack: are users, documents and signatures still there?
+3. Walk one full signing flow end to end: send an invite, sign as the guest, check the signature lands on the PDF and the completion certificate has timestamps and IP.
+4. SMTP: does the signing invitation email actually arrive (client's own SMTP, not a test account)?
+5. Make one contract template (a trade quote/NDA) and reuse it for a second document: does the template flow work?
+6. Guest OTP: does the email-code check actually gate the signing page?
+7. Backup and restore: back up, wipe, restore — do the signed documents and audit trails come back?
+
+## If this becomes a paid setup
+
+- Buyer: the same small trade companies as the B stack, plus small law firms and freelancers who sign things every week and are tired of paying per-envelope.
+- Sell: as the signing module of the B stack ("office stack + e-sign", deployed on the same server), or as a standalone install. Price not set until the first real install has run. The pitch is one line: your contracts get signed online, on your own server, with a paper trail — no per-envelope bill, and the signed PDFs never leave your machine.
+
+---
+
 ## TIMINGS.md
 
 # Measured times
@@ -848,6 +1199,13 @@ If your client needs their data to stay on their own machine, I can do the insta
 - [Dokploy](dokploy.md): one dashboard to deploy and manage every client install — the control layer for the MSP line. Handbook done 2026-12-07. Needs a real install first (VPS + Docker; core Apache-2.0, enterprise features separate license).
 - [Gatus](gatus.md): live status page + alerts bundled into every install, so the client sees green before they feel downtime. Handbook done 2026-12-07. Needs a real install first (Docker; Apache-2.0).
 - [Nextcloud](nextcloud.md): your own file cloud — the office stack's missing piece. Handbook done 2026-12-07. Needs a real install first (Docker + domain, official All-in-One; AGPL-3.0).
+- [Glance](glance.md): team homepage — feeds, server stats and Docker status on one page. Handbook done 2026-12-08. Needs a real install first (Docker; AGPL-3.0).
+- [LocalAI](localai.md): the whole local AI stack in one install — chat, voice, images, document Q&A, team quotas. Upgrade path for the $149 local-AI service (replaces llama.cpp + chat page as the default). Handbook done 2026-12-08. Needs a real install first (Docker; MIT).
+- [LiteLLM](litellm.md): one gateway for every model a team pays for — virtual keys, per-person spend tracking, automatic fallbacks. Add-on to the local-AI service, and the reason to keep paying yearly upkeep. Handbook done 2026-12-08. Needs a real install first (pip install; core MIT, enterprise features separate license).
+- [Delivery standard](delivery-standard.md): Portainer + Prometheus ship with every install from now on — the client can manage their own containers, and problems alert before the client feels them. Handbook done 2026-12-08. Needs a real install first (Portainer Zlib, Prometheus Apache-2.0).
+- [LibreChat](librechat.md): one chat page for every model — Agents, MCP tools, multi-user with an admin panel. Front-end upgrade for the $149 local-AI service. Handbook done 2026-12-09. Needs a real install first (Docker Compose; MIT).
+- [vLLM](vllm.md): high-throughput LLM serving — OpenAI-compatible API, many users at once on one GPU. Performance tier for the local-AI service. Handbook done 2026-12-09. Needs a real install first, on a GPU machine (pip install; Apache-2.0; model weights licensed separately).
+- [OpenSign](opensign.md): free e-signing — contracts, templates, audit trail with completion certificate. Signing module for the office stack. Handbook done 2026-12-09. Needs a real install first (Docker; README says AGPL-3.0, GitHub license field shows NOASSERTION — read the LICENSE file before selling).
 
 No price and no buy link until each one has a real install behind it.
 
