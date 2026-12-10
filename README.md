@@ -41,6 +41,9 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [LibreChat](librechat.md) | One chat page for every model: Agents, MCP, multi-user | not tested yet | handbook from official docs; front-end upgrade for the $149 local-AI service |
 | [vLLM](vllm.md) | High-throughput LLM serving: OpenAI-compatible API, many users at once | not tested yet | handbook from official docs; needs a GPU; performance tier for the local-AI service |
 | [OpenSign](opensign.md) | Free e-signing: contracts, templates, audit trail | not tested yet | handbook from official docs; signing module for the office stack; AGPL-3.0 per README, GitHub field NOASSERTION |
+| [Tailscale](tailscale.md) | Private mesh network: every device on one secure LAN, no public ports | not tested yet | handbook from official docs; security layer for all three services; BSD-3-Clause, Personal plan non-commercial |
+| [Caddy](caddy.md) | Automatic-HTTPS web server and reverse proxy, config in a few lines | not tested yet | handbook from official docs; delivery-standard alternative to Nginx Proxy Manager; Apache-2.0 |
+| [Typebot](typebot.md) | Lead-capture chatbot for the client's website, drag-and-drop builder | not tested yet | handbook from official docs; lead-capture layer for the local-AI service; Functional Source License, read before selling |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md), also as searchable data in [errors.json](errors.json) and a filterable page, [errors.html](errors.html).
 

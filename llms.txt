@@ -27,6 +27,9 @@
 - [LibreChat: one chat page for every model — Agents, MCP, multi-user](https://github.com/6hn68/selfhost-runbooks/blob/main/librechat.md)
 - [vLLM: high-throughput LLM serving — OpenAI-compatible API](https://github.com/6hn68/selfhost-runbooks/blob/main/vllm.md)
 - [OpenSign: free e-signing — contracts, templates, audit trail](https://github.com/6hn68/selfhost-runbooks/blob/main/opensign.md)
+- [Tailscale: private mesh network — every device on one secure LAN, no public ports](https://github.com/6hn68/selfhost-runbooks/blob/main/tailscale.md)
+- [Caddy: automatic-HTTPS web server and reverse proxy, config in a few lines](https://github.com/6hn68/selfhost-runbooks/blob/main/caddy.md)
+- [Typebot: lead-capture chatbot for the client's website, drag-and-drop builder](https://github.com/6hn68/selfhost-runbooks/blob/main/typebot.md)
 
 ## Reference
 
