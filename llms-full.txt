@@ -49,6 +49,9 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [Tailscale](tailscale.md) | Private mesh network: every device on one secure LAN, no public ports | not tested yet | handbook from official docs; security layer for all three services; BSD-3-Clause, Personal plan non-commercial |
 | [Caddy](caddy.md) | Automatic-HTTPS web server and reverse proxy, config in a few lines | not tested yet | handbook from official docs; delivery-standard alternative to Nginx Proxy Manager; Apache-2.0 |
 | [Typebot](typebot.md) | Lead-capture chatbot for the client's website, drag-and-drop builder | not tested yet | handbook from official docs; lead-capture layer for the local-AI service; Functional Source License, read before selling |
+| [Quivr](quivr.md) | Content search + alerts: new documents in, pinged when they match your rules | not tested yet | handbook from official docs; monitoring layer for watchlists (suppliers, competitors, regulators); MIT |
+| [Khoj](khoj.md) | Personal AI that answers from your own notes and documents | not tested yet | handbook from official docs; question layer for the local-AI and notes services; AGPL-3.0, one install per client |
+| [Postiz](postiz.md) | Schedule one post to every social account from one dashboard | not tested yet | handbook from official docs; "post everywhere, once a week" setup for shops and exporters; AGPL-3.0, one install per client |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
@@ -1338,3 +1341,111 @@ No price and no buy link until each one has a real install behind it.
 Buy links: local AI https://6hn68.gumroad.com/l/vheofb · Gitea stack https://6hn68.gumroad.com/l/ooydy · notes/contacts https://6hn68.gumroad.com/l/zebwbu · all three ($449) https://6hn68.gumroad.com/l/jupych
 
 Contact: 6hn68@proton.me. Tell me what hardware you have and what you want running.
+
+# Quivr — the watchtower: new content in, search and alerts out
+
+Quivr is an open-source engine that turns incoming documents and images into search and alerts. You send content through an HTTP API or connect a source and let it collect; plugins read file formats, prepare content for search, and check new documents against your alert rules. Search runs when you ask; alerts check new content as it becomes searchable. The team behind it is The Vibe Company, and the current README describes it as a pipeline: source connectors → normalizers → embedding → one shared index → search and alerts.
+
+- Source: https://github.com/QuivrHQ/quivr, 39,689 stars, MIT, checked 2026-12-11
+- License note: MIT. Selling installs is fine: we install the unmodified engine on the client's own machine and charge for the setup and the alert rules, not for the software. Note the repo moved under a new org (the README clone URL now points at The-Vibe-Company/quivr) — use the QuivrHQ link above, which still resolves, and confirm the clone URL on the day of install.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-11
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid add-on. Do not price it until one real install has run.
+
+## Why this one matters now
+
+Two lines of work already live on watching things: the inquiry watch (new DMs, comments, RFQs) and the daily info-gap sweep (new policies, funding news, new posts). Both are manual checks on a schedule. Quivr is the piece that turns that watching into a machine: point it at the sources, write alert rules for the phrases that matter ("RFQ", a competitor's name, a policy keyword), and it tells you when something new matches instead of you re-reading the same pages. For a client the pitch is the same shape in their world: watch their suppliers, their competitors' changelogs, their industry's regulators, and get pinged the hour something changes. It is also the only candidate in the catalogue that is a monitoring engine rather than another app to open — it earns its keep by saving checks, not by adding one.
+
+## What the official docs say
+
+From the repo README, a local checkout needs Linux x86-64 or macOS on Apple Silicon, Git, Make, Docker with Compose v2, the Go version in go.mod, Python 3.12 with venv, curl and jq. On macOS you enable x86-64 emulation for the embedding container in Docker Desktop. Launch is `git clone https://github.com/The-Vibe-Company/quivr.git`, `cd quivr`, `make dev`, then `eval "$(make -s env)"`; `make down` stops the stack and keeps its data. Published images and cloud deployment are covered in the "Launch Quivr" docs page. The docs site splits into Overview, Get started, Guides (add content, connect a source, watch a topic), Plugins (choose plugins for an installation), Operate (install, secure, maintain), Build a plugin, and Reference (configuration, API fields).
+
+What the README does not spell out, and what matters for a paid install: the alerting is only as good as the rules you write, and the embedding container is the heavy part — the test box has no Docker and no GPU, so the first real install needs a Docker-capable machine and a note of how long the first index takes to build. Also, the project pivoted: older write-ups describe Quivr as a "second brain" chat app; the current README is a search-and-alerts engine. Do not sell the old second-brain story — sell search plus alerts, and show the client the docs page, not a 2024 blog post.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. `make dev` on a Docker machine: how long from clone to a first search returning a passage, and how much RAM does the embedding container actually take?
+2. Add one article through the API and one through a connected source: does the same query find both, and how long until each becomes searchable?
+3. Write one alert rule (a keyword plus a source): does a new matching document trigger it, and where does the alert land?
+4. Plugins: which file formats are readable out of the box (PDF, images, markdown), and what breaks on a scanned PDF with no text layer?
+5. `make down` and back up: does the index survive a restart, and what exactly needs backing up (volumes, config)?
+6. Multi-user: can two people have separate alert rules on one install, or is it effectively single-tenant?
+7. What happens when the embedding model or a plugin updates — does the index need a rebuild, and how long does that take?
+
+## If this becomes a paid setup
+
+- Buyer: any client who already pays for watching — procurement teams tracking suppliers, small exporters tracking buyers and competitors, and our own ops first (inquiry watch and info-gap sweep are the dogfood case).
+- Sell: as a monitoring add-on ("your watchlist, checked by a machine, pinged the hour it changes"), priced per install plus per watchlist once the first real setup has run. Price not set until then. The pitch is one line: you stop re-reading the same pages — the machine reads them and only taps you when something new matches.
+
+# Khoj — the personal AI that lives on your own notes
+
+Khoj is a personal AI app that answers from your own documents and the web. Chat with any local or online LLM (llama, qwen, gemma, mistral, GPT, Claude, Gemini, DeepSeek), get answers from your docs — including images, PDFs, Markdown, org-mode, Word and Notion files — and reach it from the browser, Obsidian, Emacs, desktop, phone or WhatsApp. You can create agents with custom knowledge, persona, chat model and tools, automate repetitive research, and get personal newsletters and smart notifications delivered to your inbox. The project also ships Pipali, an open-source AI coworker that runs on your own computer.
+
+- Source: https://github.com/khoj-ai/khoj, 38,420 stars, AGPL-3.0, checked 2026-12-11
+- License note: AGPL-3.0. Selling installs is fine — we install the unmodified app on the client's own machine, one client per install, and charge for the setup. What AGPL-3.0 forbids is the other shape: running one shared Khoj for many paying customers and keeping the code closed. Never sell multi-tenant "Khoj hosting". If a client asks for one login for the whole team, each person gets their own install or we check with the project first.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-11
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid add-on. Do not price it until one real install has run.
+
+## Why this one matters now
+
+The local-AI service ($149) today sells a chat page plus an API — a model with no memory of the buyer. Khoj is the upgrade that makes that model useful: it reads the buyer's own notes, PDFs and chat history and answers from them, and it shows up where the buyer already lives (Obsidian, WhatsApp, phone). It also fits the notes-and-contacts service (C, $149): Standard Notes syncs the notes, Monica keeps the contacts, and Khoj is the layer that lets the buyer ask questions across both. The three pieces together answer the question the C service could not answer on its own: "what did I write about this client, and what should I do next?" The AGPL line is the only thing to respect — one install per client, no shared hosting — and that line is already how all three services are sold.
+
+## What the official docs say
+
+From the repo README, Khoj is open-source and self-hostable, "always". There is a Docker image (ghcr.io/khoj-ai/khoj, built by the repo's dockerize workflow) and a PyPI package (`khoj`). The docs site is docs.khoj.dev; there is also a hosted app at app.khoj.dev for people who do not want to self-host — we never sell the hosted app, we sell the self-hosted install. The README lists the clients (browser, Obsidian, Emacs, desktop, phone, WhatsApp) and the agent/automation features (custom agents, scheduled automations, personal newsletters, smart notifications), and links a benchmarks post on retrieval and reasoning quality.
+
+What the README does not spell out, and what matters for a paid install: the README never gives a one-command install in its first screen — the Docker image and the pip package are both real paths, but the exact compose file and the first-run setup (admin account, model choice, which folders to index) live in the docs, not the README. The first real install has to record which path was used and how long indexing a real folder of documents takes on CPU-only hardware, because the buyer will ask "how long until it knows my files?" and the honest answer has to come from a run, not a guess.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Docker image on a CPU-only machine: how long from `docker run` to the first answer, and how much RAM does it hold at idle?
+2. Point it at a real folder of mixed files (PDF, Markdown, Word): how long does the first index take, and does a scanned PDF with no text layer get skipped or fail loudly?
+3. Ask a question whose answer is only in one document: does the answer cite the right file, and does it say so when the answer is not in the docs?
+4. Agents: create one agent with a custom persona and a restricted knowledge set — does it stay inside that set?
+5. Automations: schedule one daily research task (a short newsletter from chosen sources) — does it arrive, and what does it cost in model calls?
+6. Obsidian and WhatsApp clients: do both connect to the same self-hosted instance, and what breaks when the server is off?
+7. Upgrade path: when Khoj releases a new version, does the index survive an upgrade, or does it rebuild from scratch?
+
+## If this becomes a paid setup
+
+- Buyer: buyers of the local-AI service who want the model to know their files, and buyers of the notes-and-contacts service who want to ask questions across their notes instead of just syncing them.
+- Sell: as the "your AI knows your files" upgrade to the $149 local-AI service, and as the question layer on top of the $149 notes service — priced per install once the first real setup has run. Price not set until then. The pitch is one line: your AI stops being a blank chat page and starts answering from your own documents.
+
+# Postiz — one dashboard to schedule every social account
+
+Postiz is a social media management platform for scheduling, automating, and analyzing content. Write once, schedule it to Instagram, YouTube, LinkedIn, Reddit, TikTok, Facebook, Pinterest, X and more, and see how each post did — without opening nine apps. There is a managed cloud version at postiz.com and an open-source edition in this repo that you deploy on your own infrastructure. It also ships AI agents, a public API, a Node.js SDK, an n8n node, and a Make.com integration, so scheduled posts can be driven by other tools instead of by hand.
+
+- Source: https://github.com/gitroomhq/postiz-app, 43,546 stars, AGPL-3.0, checked 2026-12-11
+- License note: AGPL-3.0. Selling installs is fine — we install the unmodified edition on the client's own server, one client per install, and charge for the setup. What AGPL-3.0 forbids is the other shape: running one shared Postiz for many paying customers and keeping the code closed. Never sell multi-tenant "Postiz hosting". The client's social accounts connect to their own install with their own API keys; we never hold their logins after handover.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-11
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid add-on. Do not price it until one real install has run. Our own use is the dogfood case first: the daily social posts already go out by hand, so the first install should be ours, scheduling our own posts, before any client is charged.
+
+## Why this one matters now
+
+Two kinds of buyers already exist in our own work. First, small exporters and shops who post every day to find buyers — they know they should post, but posting to five platforms by hand eats the morning, so they post to one and skip the rest. Second, our own operation: daily short videos and posts across Instagram, Facebook, TikTok and more, all scheduled by hand today. Postiz is the piece that turns "post everywhere" from a daily chore into a weekly batch: write the week's posts once, schedule them, and let the machine publish. It is also the first candidate that is not infrastructure — it is a revenue tool for the client, because a shop that posts every day gets found more often than one that posts when it remembers.
+
+## What the official docs say
+
+From the repo README, Postiz is "a social media management platform for scheduling, automating, and analyzing your content", with docs at docs.postiz.com and video tutorials on the Postiz YouTube channel. The README lists the channels (Instagram, YouTube, Dribbble, LinkedIn, Reddit, TikTok, Facebook, Pinterest and more), the AI agents CLI, the public API, the Node.js SDK, the n8n custom node, and the Make.com integration. The repo is the self-hosted edition; Postiz Cloud is the fully managed service for people who do not want to run it themselves — we never sell the cloud plan, we sell the self-hosted install.
+
+What the README does not spell out, and what matters for a paid install: connecting each social account means creating a developer app and an API key on each platform (Meta, TikTok, LinkedIn and the rest), and each platform has its own approval rules and rate limits — the install is the easy half, the account connections are the slow half. The first real install has to record, per platform, how long approval takes and what breaks, because the buyer will ask "when can I post?" and the honest answer depends on the platform, not on us. Also, scheduled posting is not a licence to spam: each platform caps how often a connected app may post, and bulk-posting identical content across accounts is the fastest way to get an account flagged — say that in the handover, in writing.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Self-hosted install on a Docker machine: how long from clone to the first scheduled post going out, and what does it need (database, Redis, storage)?
+2. Connect Instagram, Facebook and TikTok to the same install: how long does each platform's app approval take, and what does each one ask for?
+3. Schedule one post to three platforms at once: does it publish to all three, at the right time, with the right image and caption?
+4. Analytics: after a post goes out, does Postiz report reach and clicks per platform, or does it only confirm "posted"?
+5. AI agents: can an agent draft a post from a short brief and a product photo, and where does the draft wait for a human to approve it?
+6. API and n8n: can a post be created from outside Postiz (a form, a sheet, an n8n flow), and does it land in the schedule correctly?
+7. Failure mode: if one platform rejects a post (bad format, rate limit), does the rest still go out, and does the owner get told which one failed and why?
+
+## If this becomes a paid setup
+
+- Buyer: small exporters, shops and creators who already post to find customers but only manage one or two platforms by hand — and our own operation first, as the proof that a week's posts can be batched in one sitting.
+- Sell: as a "post everywhere, once a week" setup — install plus connecting the client's accounts plus one week of scheduled posts as the handover proof — priced per install once the first real setup has run. Price not set until then. The pitch is one line: write the week's posts once, and every platform publishes them while you do other work.

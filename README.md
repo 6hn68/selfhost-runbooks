@@ -44,6 +44,9 @@ Test box for these notes: 4 vCPU (capped at 1.5 CPU), 8 GB RAM, Ubuntu 24.04, no
 | [Tailscale](tailscale.md) | Private mesh network: every device on one secure LAN, no public ports | not tested yet | handbook from official docs; security layer for all three services; BSD-3-Clause, Personal plan non-commercial |
 | [Caddy](caddy.md) | Automatic-HTTPS web server and reverse proxy, config in a few lines | not tested yet | handbook from official docs; delivery-standard alternative to Nginx Proxy Manager; Apache-2.0 |
 | [Typebot](typebot.md) | Lead-capture chatbot for the client's website, drag-and-drop builder | not tested yet | handbook from official docs; lead-capture layer for the local-AI service; Functional Source License, read before selling |
+| [Quivr](quivr.md) | Content search + alerts: new documents in, pinged when they match your rules | not tested yet | handbook from official docs; monitoring layer for watchlists (suppliers, competitors, regulators); MIT |
+| [Khoj](khoj.md) | Personal AI that answers from your own notes and documents | not tested yet | handbook from official docs; question layer for the local-AI and notes services; AGPL-3.0, one install per client |
+| [Postiz](postiz.md) | Schedule one post to every social account from one dashboard | not tested yet | handbook from official docs; "post everywhere, once a week" setup for shops and exporters; AGPL-3.0, one install per client |
 
 Measured times are collected in [TIMINGS.md](TIMINGS.md). Every problem I hit is in [TROUBLESHOOTING.md](TROUBLESHOOTING.md), also as searchable data in [errors.json](errors.json) and a filterable page, [errors.html](errors.html).
 

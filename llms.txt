@@ -30,6 +30,9 @@
 - [Tailscale: private mesh network — every device on one secure LAN, no public ports](https://github.com/6hn68/selfhost-runbooks/blob/main/tailscale.md)
 - [Caddy: automatic-HTTPS web server and reverse proxy, config in a few lines](https://github.com/6hn68/selfhost-runbooks/blob/main/caddy.md)
 - [Typebot: lead-capture chatbot for the client's website, drag-and-drop builder](https://github.com/6hn68/selfhost-runbooks/blob/main/typebot.md)
+- [Quivr: content search + alerts — new documents in, pinged when they match your rules](https://github.com/6hn68/selfhost-runbooks/blob/main/quivr.md)
+- [Khoj: personal AI that answers from your own notes and documents](https://github.com/6hn68/selfhost-runbooks/blob/main/khoj.md)
+- [Postiz: schedule one post to every social account from one dashboard](https://github.com/6hn68/selfhost-runbooks/blob/main/postiz.md)
 
 ## Reference
 
