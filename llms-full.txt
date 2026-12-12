@@ -1449,3 +1449,112 @@ What the README does not spell out, and what matters for a paid install: connect
 
 - Buyer: small exporters, shops and creators who already post to find customers but only manage one or two platforms by hand — and our own operation first, as the proof that a week's posts can be batched in one sitting.
 - Sell: as a "post everywhere, once a week" setup — install plus connecting the client's accounts plus one week of scheduled posts as the handover proof — priced per install once the first real setup has run. Price not set until then. The pitch is one line: write the week's posts once, and every platform publishes them while you do other work.
+
+# Langfuse — see every AI call your app makes, and what it cost
+
+Langfuse is an open-source AI engineering platform for agent evals and observability. One place records every AI call your company makes and every agent your teams build: traces you can inspect and debug, prompt and skill versions, evaluations, an AI gateway with per-user keys and spend tracking, and metrics dashboards. There is a managed Langfuse Cloud and a self-hosted edition in this repo that you deploy on your own infrastructure. It is built on OpenTelemetry, so apps already instrumented with OpenTelemetry, the Python/JS SDKs, LangChain, LlamaIndex, LiteLLM or the Vercel AI SDK can send traces to it.
+
+- Source: https://github.com/langfuse/langfuse, 38,521 stars, MIT except the `ee` folders, checked 2026-12-12
+- License note: the README license section says "This repository is MIT licensed, except for the `ee` folders." The `ee/` folders (including `web/src/ee/`, `worker/src/ee/`, `packages/shared/src/server/ee/`) are under the Langfuse Enterprise License: production use needs a valid enterprise licence, development and testing do not. Selling installs of the MIT core is fine; never enable or resell the EE features without the client's own enterprise licence, and say so in the handover.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-12
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid add-on. Do not price it until one real install has run with real traces flowing into it.
+
+## Why this one matters now
+
+The local-AI service already sells the model and the chat page; LiteLLM added the gateway and spend tracking. The next question a paying client asks is "is it answering well, and where does it break?" — and today there is no honest answer, only anecdotes. Langfuse is the piece that turns that into data: every call traced, bad answers found by evaluation instead of by complaint, prompt changes versioned instead of pasted over. It also overlaps LiteLLM's gateway on purpose — one of the two becomes the standard, and the first real install decides which. For our own work it is the same story: agent runs that cost money should leave a trace someone can audit.
+
+## What the official docs say
+
+From the repo README, Langfuse is "an open source AI engineering platform for agent evals and observability", with Langfuse Cloud as the managed option and self-hosting via Docker Compose on a single machine or VM (the README says minutes), Kubernetes Helm as the preferred production deployment, and Terraform templates for AWS, Azure and GCP. Core features listed: AI observability on OpenTelemetry, prompt management with versioning and a playground, skill management (beta), evaluations (LLM-as-a-judge, code evaluators, user feedback, datasets and experiments), an AI gateway with central provider credentials and per-user spend, and metrics dashboards with alerts.
+
+What the README does not spell out, and what matters for a paid install: the self-hosted stack is several services (web, worker, database, ClickHouse, Redis, object storage), so "minutes" is the demo, not a backed-up production install — the first real install has to record idle RAM, disk growth per thousand traces, and what the backup story is. Traces also contain the client's prompts and answers, which is exactly the data the local-AI pitch promises stays home; retention and who can see traces belong in the handover, in writing.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Docker Compose install on a Docker machine: how long from clone to the first trace visible in the UI, and what does the stack need (RAM, disk, services)?
+2. Send traces from a real local model call (Ollama or LiteLLM in front): does the trace show prompt, answer, latency and token counts correctly?
+3. Prompt management: change a prompt version, does the app pick it up without a redeploy, and can it roll back?
+4. Evaluation: run one LLM-as-a-judge check over a small dataset — how long does it take, what does it cost in model calls, and does it catch a deliberately bad answer?
+5. AI gateway vs LiteLLM: route the same calls through both, compare per-user spend reporting and setup effort, then pick one standard.
+6. Data growth and backup: after a day of traces, how much disk is used, and can the whole stack be backed up and restored on a second machine?
+7. EE boundary: confirm the MIT core install never prompts for or silently enables enterprise features, and list what the client would need an EE licence for.
+
+## If this becomes a paid setup
+
+- Buyer: buyers of the local-AI service whose team actually uses it daily and now asks whether the answers are good and what each person spends — and small teams running agents on paid APIs who want traces and evals without sending prompts to a third-party cloud.
+- Sell: as the "prove your AI works" add-on to the $149 local-AI service — install plus wiring the client's app or gateway so traces flow, plus one evaluation set built from their real questions as the handover proof — priced per install once the first real setup has run. Price not set until then. The pitch is one line: every AI call recorded, every bad answer findable, every prompt change reversible.
+
+# Beszel — one light page watching every server you run
+
+Beszel is a lightweight server monitoring platform with historical data, Docker/Podman container stats, and alerts. A hub with a web panel collects from a small agent on each machine you watch: CPU, memory, disk, network, container usage, S.M.A.R.T. disk health, and network response checks, with configurable alerts through many notification services. It has multi-user support with OAuth/OIDC and automatic backups to disk or S3. There is no official cloud — the README offers no hosted plan, so self-hosting is the only way it runs, which fits how we sell.
+
+- Source: https://github.com/henrygd/beszel, 28,061 stars, MIT, checked 2026-12-12
+- License note: MIT. Selling installs, including as part of a bundle, is fine. Keep the licence notice with any redistributed copy.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-12
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes part of the delivery standard. Do not price it until one real hub has watched real machines for a few days.
+
+## Why this one matters now
+
+Every install we sell becomes a machine someone has to watch, and the current delivery standard (Portainer + Prometheus) is heavy for a one-server client: Prometheus alone can eat more RAM than the app it watches. Gatus covers "is it up", Netdata covers one machine deeply, but nothing in the stack gives one light page across all client machines with history and disk-health warnings. Beszel is built for exactly that shape — hub plus tiny agents — and MIT licensing means it can ship in every bundle without a licence conversation. For the MSP line it is also the proof page: a client who can see their own server's graphs argues less about upkeep fees.
+
+## What the official docs say
+
+From the repo README, Beszel is "a lightweight server monitoring platform that includes Docker statistics, historical data, and alert functions", with a hub built on PocketBase and agents on monitored systems, official Docker images for both, and quick-start documentation at beszel.dev. Listed features: historical CPU/memory/disk/network data, per-container stats, configurable alerts, network monitoring, S.M.A.R.T. disk health, multi-user with OAuth/OIDC, and automatic backups.
+
+What the README does not spell out, and what matters for a paid install: the agent needs to reach the hub (or the hub reach the agent), so client machines behind NAT need a deliberate network answer — Tailscale, already in the stack, is the obvious one, and the first install should prove that pairing. Alert quality is the other unknown: a monitor that cries wolf gets muted, so thresholds and notification channels have to be tuned on a real machine before this is sold as "we will know before you do".
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Hub install (Docker) plus agent on a second machine: how long from start to first graphs, and how much RAM do hub and agent use idle?
+2. Agent reachability: connect a machine behind NAT through Tailscale — does it stay connected across reboots and IP changes?
+3. Container stats: run the office stack's containers and confirm per-container CPU/memory/network match reality.
+4. Alerts: fill a disk past threshold and kill a container — do alerts arrive, how fast, and through which notification channel?
+5. History: after 48 hours, how much disk does history use, and are graphs still readable at that range?
+6. S.M.A.R.T.: does disk health show for the test box's drive, and what does it say on a virtual disk?
+7. Backup and restore: back the hub up to disk/S3, restore it on a fresh machine, confirm users, systems and history survive.
+8. Compare honestly with the current standard: Beszel vs Portainer + Prometheus vs Netdata on RAM, setup time and what the client actually looks at — then pick one default.
+
+## If this becomes a paid setup
+
+- Buyer: every existing install first — this is a delivery-standard piece, not a standalone sale — and MSP/agency clients who want one page across all their client machines.
+- Sell: bundled into installs and the monthly upkeep ("your server, watched, with alerts before downtime"), or as the monitoring layer in subcontractor jobs. Price not set until the first real hub has run. The pitch is one line: one page, every machine, warned before the disk fills or the box dies.
+
+# Authelia — one login and two-step check in front of every self-hosted app
+
+Authelia is an open-source authentication and authorization server: a single sign-on portal with multi-factor authentication that sits in front of the apps you already self-host. It speaks OpenID Connect 1.0 and OAuth 2.0 (OpenID Certified), supports WebAuthn security keys, TOTP, Duo push and passkeys, and enforces fine-grained access rules by subdomain, user, group, URI, method and network — one-factor for the wiki, two-factor for the admin panel. It pairs with the reverse proxies already in our stack: nginx, Traefik, Caddy, Envoy and HAProxy. There is no official cloud; the project runs on sponsors, so self-hosting is the product.
+
+- Source: https://github.com/authelia/authelia, 29,916 stars, Apache-2.0, checked 2026-12-12
+- License note: Apache-2.0. Selling installs is fine. Keep licence and NOTICE files with any redistributed copy, and never present the work as official Authelia support.
+
+## Status: NOT YET TESTED — handbook from the repo README, 2026-12-12
+
+No install has been run yet. The checks in "What to check on a real install" are the gate before this becomes a paid add-on. Do not price it until one real install has protected real apps without locking anyone out.
+
+## Why this one matters now
+
+The office stack already has authentik in the candidate list for one-login SSO, but authentik is a full identity platform — heavy to run and heavier to explain to a five-person office. Authelia is the lighter shape of the same promise: a login portal plus two-step checks in front of Gitea, ONLYOFFICE, Bitwarden and the rest, configured in files, running in one small container. Which one becomes the standard is an empirical question — setup time, RAM, and what breaks when a user loses their phone. Security is also the easiest upsell there is: every client who puts an app on the internet eventually asks "how do I stop strangers guessing passwords", and this is the answer that does not rent them another SaaS seat.
+
+## What the official docs say
+
+From the repo README, Authelia is "an open-source authentication and authorization server and portal fulfilling the identity and access management (IAM) role of information security in providing multi-factor authentication and single sign-on (SSO) for your applications via a web portal", with Docker, Kubernetes (Helm chart in beta), static binaries and distro packages as install routes, and Docker Compose example bundles (Local/Lite) to start from. Access control rules decide per resource whether one factor, two factors, or a denial applies.
+
+What the README does not spell out, and what matters for a paid install: Authelia protects apps at the reverse proxy, so every app's proxy config has to be touched and tested — an app that bypasses the proxy bypasses the login. Recovery is the other half: a user who loses their TOTP secret or security key needs a documented way back in that is not "call us and we turn security off". The first real install has to write that procedure down and test it, because that phone call is guaranteed.
+
+## What to check on a real install (before this becomes a paid service)
+
+1. Docker Compose install in front of one real app (Gitea) behind Caddy: how long from start to first protected login, and how much RAM idle?
+2. Two-factor enrolment: register TOTP and a passkey for a test user — how many steps, and where do non-technical users get stuck?
+3. Access rules: one-factor for a read-only app, two-factor for an admin path, deny for everyone else — do the rules behave exactly as written?
+4. OIDC: connect one app that supports OpenID Connect and confirm single sign-on actually signs in once for both.
+5. Lockout and recovery: lose the TOTP secret on purpose, follow the written recovery procedure, time it.
+6. Bypass check: confirm the protected app cannot be reached directly, skipping the proxy and the login.
+7. Compare honestly with authentik on setup time, RAM and admin effort for a five-person office — then pick one SSO standard, not both.
+
+## If this becomes a paid setup
+
+- Buyer: office-stack buyers putting apps on the internet, and any client who has already had a password-guessing scare; MSP clients who need the same login policy across installs.
+- Sell: as the "one login, two-step check, every app" security add-on to the office stack — install plus wiring each app's proxy plus enrolling the client's users and writing the recovery procedure as the handover proof — priced per install once the first real setup has run. Price not set until then. The pitch is one line: strangers meet a locked door with two locks, your team signs in once.

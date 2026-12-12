@@ -33,6 +33,9 @@
 - [Quivr: content search + alerts — new documents in, pinged when they match your rules](https://github.com/6hn68/selfhost-runbooks/blob/main/quivr.md)
 - [Khoj: personal AI that answers from your own notes and documents](https://github.com/6hn68/selfhost-runbooks/blob/main/khoj.md)
 - [Postiz: schedule one post to every social account from one dashboard](https://github.com/6hn68/selfhost-runbooks/blob/main/postiz.md)
+- [Langfuse: every AI call traced, evaluated and costed](https://github.com/Lukus6/selfhost-runbooks/blob/main/langfuse.md)
+- [Beszel: one light page watching every server](https://github.com/Lukus6/selfhost-runbooks/blob/main/beszel.md)
+- [Authelia: one login and two-step check in front of every self-hosted app](https://github.com/Lukus6/selfhost-runbooks/blob/main/authelia.md)
 
 ## Reference
 
